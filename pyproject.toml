@@ -7,8 +7,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tangerine-resilience"
 version = "1.0.0"
-description = "Financial resilience engine and 90-day plan app (Sheridan Datathon 2026, Tangerine track)"
-requires-python = ">=3.12"
+description = "Resilience Console: stress-testing customer finances for bank advisors"
+requires-python = ">=3.12,<3.13"
 
 [tool.setuptools.packages.find]
 where = ["src", "."]
@@ -20,3 +20,12 @@ app = ["static/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
+markers = [
+    "data: needs the full dataset in Tangerine/data/ and a built warehouse (skipped in CI)",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

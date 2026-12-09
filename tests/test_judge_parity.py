@@ -8,6 +8,8 @@ import pytest
 
 from tangerine import judge_reference
 
+pytestmark = pytest.mark.data
+
 JUDGE_COLUMNS = ["typical_income", "typical_fixed_costs", "typical_spending",
                  "typical_household_bills", "buffer", "running_loan_payment"]
 RUNWAY_COLUMNS = {

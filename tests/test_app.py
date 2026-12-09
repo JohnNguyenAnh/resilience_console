@@ -12,6 +12,8 @@ from app.plan import build_look_back, build_next_12_months  # noqa: E402
 from tangerine import engine, history  # noqa: E402
 from tangerine.engine import Shock  # noqa: E402
 
+pytestmark = pytest.mark.data
+
 client = TestClient(app)
 
 

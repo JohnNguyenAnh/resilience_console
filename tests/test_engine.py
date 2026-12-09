@@ -10,6 +10,8 @@ import pytest
 from tangerine import engine, judge_reference
 from tangerine.engine import PRESETS, Shock, UnknownAccount
 
+pytestmark = pytest.mark.data
+
 JUDGE_FORMULA_PRESETS = ["no_shock", "job_loss_ei55", "bills_up_15", "furnace_1_month", "job_loss_plus_bills"]
 
 

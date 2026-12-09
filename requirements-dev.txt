@@ -1,0 +1,7 @@
+# Everything needed to develop and test. Pinned exactly.
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.6
+httpx==0.29.0
+jupyterlab==4.6.7
+nbconvert==7.17.2

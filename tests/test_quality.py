@@ -3,6 +3,8 @@ import pytest
 
 from tangerine import config, pipeline
 
+pytestmark = pytest.mark.data
+
 CHECKS = pipeline.sql_files(config.SQL_QUALITY_FOLDER)
 
 
