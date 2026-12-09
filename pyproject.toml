@@ -26,6 +26,14 @@ markers = [
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["docs/archive"]  # datathon history: kept as-is, never edited
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+# E501: ~250 existing lines are 100-120 chars. Shortened when a file is next touched,
+# not in one mass reformat; remove this ignore once they are gone.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/main.py" = ["E402"]                   # sys.path is set up before the app imports, on purpose
+"notebooks/*.ipynb" = ["E402", "E731", "I001"]

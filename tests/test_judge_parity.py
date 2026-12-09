@@ -3,7 +3,6 @@
 Compared against tangerine.judge_reference, an independent pandas implementation that reads the CSVs.
 """
 import numpy as np
-import pandas as pd
 import pytest
 
 from tangerine import judge_reference

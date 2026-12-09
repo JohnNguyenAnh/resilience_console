@@ -9,12 +9,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tangerine import config, pipeline  # noqa: E402
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def warehouse():
     """Build the warehouse once if it is missing (e.g. a fresh clone)."""
     if not config.WAREHOUSE_PATH.exists():
         assert pipeline.build(), "pipeline build failed"
     return config.WAREHOUSE_PATH
+
+
+@pytest.fixture(autouse=True)
+def _warehouse_for_data_tests(request):
+    """Only tests marked `data` need the warehouse; the rest must run with no dataset (CI)."""
+    if request.node.get_closest_marker("data"):
+        request.getfixturevalue("warehouse")
 
 
 @pytest.fixture(scope="session")

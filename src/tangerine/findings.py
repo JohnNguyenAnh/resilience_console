@@ -168,7 +168,8 @@ def fig_auc(table: pd.DataFrame) -> str:
     for i, (v, hi) in enumerate(zip(t.AUC, t["CI high"])):
         ax.text(hi + 0.006, i, f"{v:.2f}", va="center", fontsize=9, color=INK)
     ax.axvline(0.5, color=INK_2, lw=1)
-    ax.grid(axis="x"); ax.grid(axis="y", visible=False)
+    ax.grid(axis="x")
+    ax.grid(axis="y", visible=False)
     ax.set_xlim(0.45, 0.92)
     ax.set_xlabel("AUC for spotting a future default (0.5 = coin flip, 1 = perfect)")
     fig.suptitle("A lean-month 'stress runway' spots defaulters better than the judge runway",

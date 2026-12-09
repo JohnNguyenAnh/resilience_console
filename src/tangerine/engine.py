@@ -242,7 +242,7 @@ def simulate(profile: dict, shock: Shock | str | None = None, horizon: int = 24,
     Columns: scenario, month, income, spending, balance.
     """
     shock = as_shock(shock)
-    I, S, H, B = (profile[k] for k in ("typical_income", "typical_spending", "typical_household_bills", "buffer"))
+    I, S, H, B = (profile[k] for k in ("typical_income", "typical_spending", "typical_household_bills", "buffer"))  # noqa: E741 (I = income, the brief's letter)
     scenarios = ["baseline", "shocked"] + (["with_plan"] if discretionary_cut is not None else [])
     rows = []
     for scenario in scenarios:
@@ -299,7 +299,7 @@ def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut
     """Goal plan (build an emergency fund in normal times) + backup plan (if the shock hits)."""
     shock = as_shock(shock)
     th = config.threshold
-    I, S, B, D, F = (profile[k] for k in ("typical_income", "typical_spending", "buffer",
+    I, S, B, D, F = (profile[k] for k in ("typical_income", "typical_spending", "buffer",  # noqa: E741 (I = income, the brief's letter)
                                           "typical_discretionary_spending", "typical_fixed_costs"))
     cut = th("backup_plan_discretionary_cut") if discretionary_cut is None else discretionary_cut
     goal_runway = th("backup_plan_runway_goal_months")
