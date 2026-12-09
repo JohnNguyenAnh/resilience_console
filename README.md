@@ -1,5 +1,7 @@
 # Resilience Console
 
+[![CI](https://github.com/JohnNguyenAnh/resilience_console/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnNguyenAnh/resilience_console/actions/workflows/ci.yml)
+
 An internal web app for bank advisors that stress-tests a customer's finances. It answers questions like "if this customer lost their job, or their bills rose 15%, how many months could they keep paying?" and turns the answer into a plan.
 
 It started as a Sheridan Datathon 2026 entry (Tangerine track, "Resilience Rewired") and is being rebuilt as a production-style data platform and app.
@@ -48,6 +50,7 @@ Docker works too: `make all` (build → pipeline → test → findings) or `make
 ```bash
 pytest -q                  # everything (~4 min; needs the data and a built warehouse)
 pytest -m "not data" -q    # only the tests that need no dataset (what CI runs)
+ruff check .               # lint (also run by CI)
 ```
 
 Tests marked `data` include **judge parity**: the engine's I, F, S, H, B, P and runway must match an independent pandas implementation of the brief's formulas (`src/tangerine/judge_reference.py`) for all 4,500 accounts.
