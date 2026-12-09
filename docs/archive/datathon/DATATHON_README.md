@@ -32,8 +32,8 @@ for when the shock hits). Everything is built from the customer's own transactio
 
 ### Get the code and data
 ```bash
-git clone -b Jason https://github.com/JoaqAmado/FinanceResilienceEngine.git
-cd FinanceResilienceEngine
+git clone <this repository>
+cd <repository folder>
 ```
 The nine official CSVs are already in **`data/`** (nothing in this project writes there). If you instead have the
 datathon pack unzipped as `Tangerine/data/`, that works too. The **warehouse** (`warehouse/tangerine.duckdb`) is

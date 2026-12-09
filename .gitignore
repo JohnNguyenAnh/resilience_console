@@ -6,9 +6,8 @@
 *.db
 *.sqlite
 *.sqlite3
-data/
-Tangerine/data/
-warehouse/
+/Tangerine/data/
+/warehouse/
 
 # --- Secrets ---
 .env
@@ -23,13 +22,20 @@ env/
 # --- Python / tool caches ---
 __pycache__/
 *.pyc
+*.egg-info/
 .pytest_cache/
 .ipynb_checkpoints/
 .mypy_cache/
 .ruff_cache/
 
 # --- Front end ---
+/web/dist/
+/web/node_modules/
 node_modules/
+
+# --- Infrastructure state ---
+.terraform/
+*.tfstate*
 
 # --- Local tool settings / OS files ---
 .claude/

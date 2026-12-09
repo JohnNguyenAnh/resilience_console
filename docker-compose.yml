@@ -1,24 +1,24 @@
-# The raw CSVs in data/ are mounted READ-ONLY everywhere. Everything we build goes to ./warehouse.
+# The raw CSVs in Tangerine/data/ are mounted READ-ONLY everywhere. Everything we build goes to ./warehouse.
 services:
   pipeline:            # build warehouse/tangerine.duckdb from the raw CSVs (~5 s)
     build: .
     command: python -m tangerine.pipeline
     volumes:
-      - ./data:/app/data:ro
+      - ./Tangerine/data:/app/Tangerine/data:ro
       - ./warehouse:/app/warehouse
 
   test:                # quality checks + judge parity + engine tests
     build: .
     command: pytest -q
     volumes:
-      - ./data:/app/data:ro
+      - ./Tangerine/data:/app/Tangerine/data:ro
       - ./warehouse:/app/warehouse
 
   findings:            # reports/findings.md, showcase.md, data_dictionary.md, figures/
     build: .
     command: python -m tangerine.findings
     volumes:
-      - ./data:/app/data:ro
+      - ./Tangerine/data:/app/Tangerine/data:ro
       - ./warehouse:/app/warehouse:ro
       - ./reports:/app/reports
 
@@ -27,7 +27,7 @@ services:
     entrypoint: ["python", "-m", "tangerine.engine"]
     command: ["20111"]
     volumes:                         # data + writable warehouse: builds the warehouse on first use if missing
-      - ./data:/app/data:ro
+      - ./Tangerine/data:/app/Tangerine/data:ro
       - ./warehouse:/app/warehouse
 
   notebook:            # JupyterLab on http://localhost:8888
@@ -42,5 +42,5 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     ports: ["8000:8000"]
     volumes:                         # data + writable warehouse: a fresh clone builds the warehouse on first start
-      - ./data:/app/data:ro
+      - ./Tangerine/data:/app/Tangerine/data:ro
       - ./warehouse:/app/warehouse

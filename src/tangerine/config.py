@@ -14,13 +14,9 @@ from pathlib import Path
 # Project root = the folder that holds src/, sql/, Tangerine/ (two levels above this file).
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-# The official datathon CSVs. Read-only: nothing in this project writes here.
-# The GitHub repo keeps them in data/; the original datathon pack unzips to Tangerine/data/. Use whichever exists.
-_DEFAULT_DATA_DIR = next(
-    (p for p in (PROJECT_ROOT / "data", PROJECT_ROOT / "Tangerine" / "data") if (p / "accounts.csv").exists()),
-    PROJECT_ROOT / "data",
-)
-DATA_DIR = Path(os.environ.get("TANGERINE_DATA_DIR", _DEFAULT_DATA_DIR))
+# The official datathon CSVs. Read-only: nothing in this project writes here, and they are never committed.
+# One location: env TANGERINE_DATA_DIR if set, else Tangerine/data/ (where the datathon pack unzips).
+DATA_DIR = Path(os.environ.get("TANGERINE_DATA_DIR", PROJECT_ROOT / "Tangerine" / "data"))
 
 # Everything we build goes in warehouse/ (gitignored, rebuilt by the pipeline).
 WAREHOUSE_DIR = Path(os.environ.get("TANGERINE_WAREHOUSE_DIR", PROJECT_ROOT / "warehouse"))
