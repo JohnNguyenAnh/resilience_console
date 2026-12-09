@@ -10,6 +10,12 @@ from tangerine import config, pipeline  # noqa: E402
 
 
 @pytest.fixture(scope="session")
+def data_dir():
+    """The raw CSV folder. Passed to the judge oracle, which imports nothing from tangerine."""
+    return config.DATA_DIR
+
+
+@pytest.fixture(scope="session")
 def warehouse():
     """Build the warehouse once if it is missing (e.g. a fresh clone)."""
     if not config.WAREHOUSE_PATH.exists():

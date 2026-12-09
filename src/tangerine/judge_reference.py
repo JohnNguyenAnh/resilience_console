@@ -1,7 +1,8 @@
 """INDEPENDENT pandas re-implementation of the judge formulas — the test oracle.
 
-Reads the raw CSVs directly and does NOT import the engine, the pipeline or any SQL, so if the
-warehouse and this file agree, both are very likely right. Written straight from Tangerine/README.md:
+Reads the raw CSVs directly and imports NOTHING from `tangerine` (not even config: the caller passes
+the data folder), so if the warehouse and this file agree, both are very likely right.
+`tests/test_imports.py` enforces this. Written straight from Tangerine/README.md:
 
     I = median(money_in)                                    typical monthly money in
     F = median(household_bills + insurance + loan_payments) typical fixed costs (display only)
@@ -20,13 +21,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from tangerine.config import DATA_DIR
-
 NO_SHORTFALL = None  # what runway() returns for "no shortfall (120+)"
 
 
 @lru_cache(maxsize=1)
-def judge_numbers(data_dir: Path = DATA_DIR) -> pd.DataFrame:
+def judge_numbers(data_dir: Path) -> pd.DataFrame:
     """One row per account_id with the six judge numbers, using the same column names as the warehouse."""
     ms = pd.read_csv(Path(data_dir) / "monthly_summary.csv", dtype={"month": str})
     ms = ms.sort_values(["account_id", "month"], kind="stable")
@@ -69,7 +68,7 @@ JUDGE_TWISTS = {
 }
 
 
-def twist_runways(data_dir: Path = DATA_DIR) -> pd.DataFrame:
+def twist_runways(data_dir: Path) -> pd.DataFrame:
     """Judge runway for every account under every twist. NaN = no shortfall (120+)."""
     j = judge_numbers(data_dir)
     out = {}

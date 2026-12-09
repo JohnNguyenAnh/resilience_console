@@ -56,8 +56,8 @@ def test_run_every_account_without_error(ids, shock):
 
 
 @pytest.mark.parametrize("preset", JUDGE_FORMULA_PRESETS)
-def test_engine_runway_matches_oracle(ids, preset):
-    ref = judge_reference.twist_runways()[preset]
+def test_engine_runway_matches_oracle(ids, preset, data_dir):
+    ref = judge_reference.twist_runways(data_dir)[preset]
     mismatches = []
     for account_id in ids:
         got = engine.judge_runway(engine.get_profile(account_id), preset).months

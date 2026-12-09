@@ -26,8 +26,8 @@ def warehouse_profile(con):
 
 
 @pytest.fixture(scope="module")
-def oracle():
-    return judge_reference.judge_numbers().sort_index()
+def oracle(data_dir):
+    return judge_reference.judge_numbers(data_dir).sort_index()
 
 
 def test_same_4500_accounts(warehouse_profile, oracle):
@@ -48,9 +48,9 @@ def test_running_loan_status_rule_equals_date_rule(warehouse_profile, oracle):
     assert (warehouse_profile["running_loan_payment"] == oracle["running_loan_payment"]).all()
 
 
-def test_shock_runways_match_oracle(con):
+def test_shock_runways_match_oracle(con, data_dir):
     sql = con.execute("select * from marts.mart_shock_runways").df().set_index("account_id").sort_index()
-    ref = judge_reference.twist_runways().sort_index()
+    ref = judge_reference.twist_runways(data_dir).sort_index()
     for twist, column in RUNWAY_COLUMNS.items():
         a, b = sql[column], ref[twist]
         same_null = a.isna() == b.isna()
