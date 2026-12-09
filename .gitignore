@@ -1,0 +1,37 @@
+# --- Data (kept locally, never committed) ---
+*.csv
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+data/
+Tangerine/data/
+warehouse/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+
+# --- Python / tool caches ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# --- Front end ---
+node_modules/
+
+# --- Local tool settings / OS files ---
+.claude/
+.DS_Store
+Thumbs.db

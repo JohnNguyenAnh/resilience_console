@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resilience Plan Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Tangerine · Resilience Rewired</p>
+      <h1>Resilience plan</h1>
+      <p class="lede">Test a shock, look back at the last 6 months to learn from them, and get a plan for the next 12.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. Shock test controls -->
+    <section class="card controls no-print" aria-labelledby="ctl-h">
+      <h2 id="ctl-h">1 · Shock test</h2>
+      <div class="row">
+        <div class="field">
+          <label for="account">Account ID</label>
+          <div class="id-row">
+            <input id="account" type="number" inputmode="numeric" value="56404" min="1" list="account-list">
+            <button id="random" class="chip" type="button">🎲 Random account</button>
+          </div>
+          <small id="id-hint">Loading account list…</small>
+          <datalist id="account-list"></datalist>
+        </div>
+        <div class="field grow">
+          <span>Example customers</span>
+          <div id="showcase" class="chips"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>Start from</span>
+        <div id="presets" class="chips"></div>
+      </div>
+
+      <div id="custom" class="custom">
+        <span class="custom-title">Set the shock</span>
+        <div class="sliders">
+          <label class="field">
+            <span>Income kept <output id="income-out">100%</output></span>
+            <input id="income" type="range" min="0" max="100" step="5" value="100">
+            <small>55% = job loss on EI</small>
+          </label>
+          <label class="field">
+            <span>Income cut lasts</span>
+            <select id="duration">
+              <option value="">For good (judge formula)</option>
+              <option value="3">3 months</option>
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </label>
+          <div class="field">
+            <label for="bills">Bills increase</label>
+            <div class="unit-row">
+              <input id="bills" type="number" min="0" step="1" value="0" inputmode="decimal">
+              <select id="bills-unit" aria-label="Bills increase unit">
+                <option value="pct">% of bills</option>
+                <option value="amount">$ per month</option>
+              </select>
+            </div>
+            <small id="bills-hint">&nbsp;</small>
+          </div>
+          <div class="field">
+            <label for="oneoff">Surprise repair (furnace, car, roof…)</label>
+            <div class="unit-row">
+              <span class="prefix" aria-hidden="true">$</span>
+              <input id="oneoff" type="number" min="0" step="100" value="0" inputmode="decimal">
+            </div>
+            <small id="oneoff-hint">&nbsp;</small>
+          </div>
+        </div>
+      </div>
+      <div id="error" class="error" role="alert" hidden>
+        <p id="error-msg"></p>
+        <div id="error-suggest" class="chips"></div>
+      </div>
+    </section>
+
+    <div id="results" hidden>
+      <!-- 2. Customer + runway -->
+      <section class="card" aria-labelledby="know-h">
+        <div class="card-head">
+          <h2 id="know-h">2 · Know the customer</h2>
+          <button id="print" class="ghost no-print" type="button">Print plan</button>
+        </div>
+        <p id="shock-desc" class="muted"></p>
+        <div id="profile" class="tiles"></div>
+
+        <div class="runways">
+          <div class="runway">
+            <span class="label">Runway, no shock</span>
+            <strong id="rw-none"></strong>
+          </div>
+          <div class="runway official">
+            <span class="label">Runway after shock <em>· judge formula</em></span>
+            <strong id="rw-judge"></strong>
+            <small>Typical (median) month</small>
+          </div>
+          <div class="runway ours">
+            <span class="label">Stress runway <em>· plans from a lean month</em></span>
+            <strong id="rw-stress"></strong>
+            <small id="rw-stress-note"></small>
+          </div>
+        </div>
+
+        <div class="engine-row">
+          <div id="ce-box" class="ce" role="status">
+            <span class="label">Check-engine light</span>
+            <div class="ce-head"><span id="ce-icon" class="ce-icon" aria-hidden="true"></span><strong id="ce-zone"></strong></div>
+            <p id="ce-why" class="ce-text"></p>
+            <p id="ce-evidence" class="ce-text muted"></p>
+          </div>
+          <div class="why-box">
+            <span class="label">Why the two runways differ</span>
+            <div class="why-row"><span class="why-name">Typical month in</span><span class="why-track"><i id="why-typ" class="why-bar typ"></i></span><strong id="why-typ-v"></strong></div>
+            <div class="why-row"><span class="why-name">Lean month in</span><span class="why-track"><i id="why-lean" class="why-bar lean"></i></span><strong id="why-lean-v"></strong></div>
+            <small id="why-note" class="muted"></small>
+          </div>
+        </div>
+      </section>
+
+      <section id="warn-card" class="card" aria-labelledby="warn-h">
+        <h2 id="warn-h">Warning signs</h2>
+        <ul id="notes" class="notes"></ul>
+      </section>
+
+      <!-- 3. Look back -->
+      <section class="card lookback" aria-labelledby="lb-h">
+        <h2 id="lb-h">3 · Look back: the last 6 months</h2>
+        <p class="sub" id="lb-period"></p>
+        <div id="lb-stats" class="tiles small-tiles"></div>
+        <div class="table-wrap">
+          <table class="months">
+            <thead>
+              <tr><th scope="col">Month</th><th scope="col">Money in</th><th scope="col">Money out</th>
+                <th scope="col">Net</th><th scope="col">Avg balance</th><th scope="col">Flags</th></tr>
+            </thead>
+            <tbody id="lb-rows"></tbody>
+          </table>
+        </div>
+        <h3>What these months teach us for this shock</h3>
+        <ul id="lb-lessons" class="lessons"></ul>
+      </section>
+
+      <!-- 4. Next 12 months -->
+      <section class="card next" aria-labelledby="nx-h">
+        <h2 id="nx-h">4 · The next 12 months</h2>
+        <div class="pair">
+          <div><span class="label">Runway without cuts</span><strong id="nx-before"></strong></div>
+          <div><span class="label">With this plan</span><strong id="nx-after"></strong></div>
+        </div>
+        <div id="phases" class="phases"></div>
+      </section>
+
+      <section class="card" aria-labelledby="path-h">
+        <h2 id="path-h">What the plan saves</h2>
+        <div class="kpis">
+          <div class="kpi hero">
+            <span class="label">Kept by the plan over 12 months</span>
+            <strong id="kpi-saved"></strong>
+            <small id="kpi-saved-note"></small>
+          </div>
+          <div class="kpi">
+            <span class="label">Money lasts</span>
+            <strong id="kpi-lasts"></strong>
+            <small id="kpi-lasts-note"></small>
+          </div>
+          <div class="kpi">
+            <span class="label">Balance at month 12, with the plan</span>
+            <strong id="kpi-m12"></strong>
+            <small id="kpi-m12-note"></small>
+          </div>
+        </div>
+        <div class="chart-head">
+          <div id="chart-legend" class="legend"></div>
+          <div class="seg no-print" role="group" aria-label="Chart view">
+            <button type="button" data-view="bars" aria-pressed="true">Checkpoints</button>
+            <button type="button" data-view="lines" aria-pressed="false">Month by month</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div id="chart" class="chart" tabindex="0" role="img"
+               aria-label="Projected balance over 12 months: no shock, shock without cuts, shock with the plan. Use left and right arrow keys to read each month."></div>
+          <div id="chart-tip" class="tip" role="status" hidden></div>
+        </div>
+        <p class="muted small">From the engine's month-by-month simulation, starting at today's buffer. Typical months only; real months vary.</p>
+      </section>
+
+      <p class="foot muted small">Judge numbers follow the official formulas exactly; our stress runway sits beside them and never replaces them.
+        Data: PKDD'99 Financial dataset, anonymized, converted to CAD and shifted to 2020–2025.</p>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
