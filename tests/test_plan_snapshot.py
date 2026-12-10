@@ -31,7 +31,11 @@ def assert_same(got, want, path="$"):
         for i, (g, w) in enumerate(zip(got, want)):
             assert_same(g, w, f"{path}[{i}]")
     elif isinstance(want, float) and not isinstance(want, bool):
-        assert isinstance(got, (int, float)) and math.isclose(got, want, abs_tol=0.005), f"{path}: {got} != {want}"
+        # The API rounds money to cents. Two builds of the same data can differ by
+        # ~1e-12 (DuckDB float summation order), which can flip a value sitting on
+        # a half-cent boundary by one cent (e.g. 2673.4849999 vs 2673.485).
+        # Allow exactly one display-rounding step, nothing more.
+        assert isinstance(got, (int, float)) and math.isclose(got, want, abs_tol=0.01 + 1e-9), f"{path}: {got} != {want}"
     else:
         assert got == want, f"{path}: {got!r} != {want!r}"
 

@@ -1,7 +1,7 @@
 -- staging.stg_monthly_summary — one account in one month. ALL judge numbers come from this table.
 -- Source columns keep their official names; we only add helper columns at the end.
 -- Quiet months (all zeros) are kept on purpose: the judge medians include them.
--- Grain: one row per (account_id, month).
+-- Grain: one row per (account_id, month). Point-in-time: only months up to the build's cutoff.
 create schema if not exists staging;
 create or replace table staging.stg_monthly_summary as
 select
@@ -17,4 +17,5 @@ select
     household_bills + insurance + loan_payments                        as fixed_costs,
     cash_withdrawals_genuine + card_withdrawals + transfers_out_other  as discretionary_spending,
     money_in - money_out                                               as net_cash_flow
-from raw.monthly_summary;
+from raw.monthly_summary
+where month <= '{{LAST_DATA_MONTH}}';

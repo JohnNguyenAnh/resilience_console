@@ -1,5 +1,6 @@
 -- staging.stg_transactions — single transactions, for drill-downs on one account only.
 -- Same-day rows are NOT in time order. Grain: one row per transaction_id.
+-- Point-in-time: only transactions up to the build's reference date.
 create schema if not exists staging;
 create or replace table staging.stg_transactions as
 select
@@ -15,4 +16,5 @@ select
     balance::double                   as balance_after,
     partner_bank,
     partner_account
-from raw.transactions;
+from raw.transactions
+where "date"::date <= date '{{REFERENCE_DATE}}';

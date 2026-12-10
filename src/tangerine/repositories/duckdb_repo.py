@@ -29,7 +29,7 @@ class DuckDBRepository:
         if not self.path.exists():
             raise FileNotFoundError(f"{self.path} does not exist yet. Build it first: python -m tangerine.pipeline")
         with self._connect() as con:
-            self.as_of_month: str = con.execute("select max(month) from marts.fact_account_month").fetchone()[0]
+            self.as_of_month: str = self._read_as_of_month(con)
             profiles = con.execute("select * from marts.mart_customer_profile").df()
             self._profiles = {
                 int(row["account_id"]): {k: python_value(v) for k, v in row.items()}
@@ -41,6 +41,15 @@ class DuckDBRepository:
                     f"select {', '.join(ZONE_COLUMNS)} from marts.mart_default_drivers "
                     "where driver = ? order by group_order", [ZONE_DRIVER]).fetchall()
             ]
+
+    @staticmethod
+    def _read_as_of_month(con: duckdb.DuckDBPyConnection) -> str:
+        """The build's cutoff from marts.build_info (warehouses built before build_info existed: the last month)."""
+        has_info = con.execute("select count(*) from duckdb_tables() "
+                               "where schema_name = 'marts' and table_name = 'build_info'").fetchone()[0]
+        if has_info:
+            return con.execute("select as_of_month from marts.build_info").fetchone()[0]
+        return con.execute("select max(month) from marts.fact_account_month").fetchone()[0]
 
     def _connect(self) -> duckdb.DuckDBPyConnection:
         return duckdb.connect(str(self.path), read_only=True)

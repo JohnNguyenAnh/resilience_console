@@ -10,6 +10,7 @@ with cards as (
         case c.card_type when 'gold' then 3 when 'classic' then 2 when 'junior' then 1 else 0 end as card_rank
     from raw.cards c
     join staging.stg_dispositions d on d.disposition_id = c.disposition_id
+    where c.issued::date <= date '{{REFERENCE_DATE}}'   -- point-in-time: cards issued later don't exist yet
 )
 select
     account_id,

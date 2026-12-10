@@ -1,6 +1,9 @@
 -- staging.stg_loans — at most one loan per account.
 -- Status: A = finished, repaid | B = finished, defaulted | C = running, OK | D = running, in debt.
--- "Still running at end of 2025" = status C or D (verified identical to loan_start + duration > 2025-12-31).
+-- "Still running" is decided by DATES at the build's reference date: loan_start <= date < loan_start + duration.
+-- For the full-data build (2025-12-31) this is identical to status C or D (checked: 0 of 682 loans differ).
+-- Point-in-time: loans that start after the reference date are left out, and the status / defaulted columns
+-- (only known at the end of the data) are NULL in an earlier build.
 -- Grain: one row per loan_id.
 create schema if not exists staging;
 create or replace table staging.stg_loans as
@@ -13,8 +16,11 @@ select
     amount::double                                                as loan_amount,
     duration_months::integer                                      as duration_months,
     monthly_payment::double                                       as monthly_payment,
-    status                                                        as loan_status,
-    status_meaning                                                as loan_status_meaning,
-    status in ('C', 'D')                                          as is_running,
-    defaulted = 1                                                 as is_defaulted
-from raw.loans;
+    case when {{IS_FULL_DATA}} then status end                    as loan_status,
+    case when {{IS_FULL_DATA}} then status_meaning end            as loan_status_meaning,
+    loan_start::date <= date '{{REFERENCE_DATE}}'
+        and date '{{REFERENCE_DATE}}' < (loan_start::date + to_months(duration_months::integer))::date
+                                                                  as is_running,
+    case when {{IS_FULL_DATA}} then defaulted = 1 end             as is_defaulted
+from raw.loans
+where loan_start::date <= date '{{REFERENCE_DATE}}';

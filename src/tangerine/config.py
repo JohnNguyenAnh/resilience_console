@@ -6,6 +6,7 @@ before the marts are built, and the SQL reads it from there.
 """
 from __future__ import annotations
 
+import calendar
 import os
 from datetime import date
 from pathlib import Path
@@ -33,6 +34,24 @@ FIGURES_DIR = REPORTS_DIR / "figures"
 # ── Data facts ───────────────────────────────────────────────────────────────
 REFERENCE_DATE = date(2025, 12, 31)  # last day of data; ages and "loan still running" are measured here
 LAST_DATA_MONTH = "2025-12"
+
+
+def as_of_settings(as_of: str | None = None) -> tuple[str, date]:
+    """The cutoff of a point-in-time build: (last_data_month "YYYY-MM", reference_date = its last day).
+
+    as_of None -> env TANGERINE_AS_OF, else LAST_DATA_MONTH (the full data, today's default build).
+    A build as of a month sees only what was known at the end of that month.
+    """
+    month = as_of or os.environ.get("TANGERINE_AS_OF") or LAST_DATA_MONTH
+    try:
+        year, mon = (int(x) for x in month.split("-"))
+        last_day = calendar.monthrange(year, mon)[1]
+    except ValueError:
+        raise ValueError(f"as_of must look like YYYY-MM, got {month!r}") from None
+    month = f"{year:04d}-{mon:02d}"
+    if month > LAST_DATA_MONTH:
+        raise ValueError(f"as_of {month} is after the last month of data ({LAST_DATA_MONTH})")
+    return month, date(year, mon, last_day)
 
 EXPECTED_RAW_ROW_COUNTS = {
     "monthly_summary": 185_326,

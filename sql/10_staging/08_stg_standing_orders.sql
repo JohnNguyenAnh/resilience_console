@@ -9,4 +9,5 @@ select
     to_account,
     amount::double                                 as monthly_amount,
     coalesce(nullif(trim(purpose), ''), 'other')   as purpose
-from raw.standing_orders;
+from raw.standing_orders
+where {{IS_FULL_DATA}};  -- an undated end-of-data snapshot: unknown to an earlier (point-in-time) build

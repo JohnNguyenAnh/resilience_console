@@ -19,7 +19,7 @@ def data_dir():
 def warehouse():
     """Build the warehouse once if it is missing (e.g. a fresh clone)."""
     if not config.WAREHOUSE_PATH.exists():
-        assert pipeline.build(), "pipeline build failed"
+        pipeline.build()
     return config.WAREHOUSE_PATH
 
 

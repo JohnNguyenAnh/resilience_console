@@ -45,6 +45,17 @@ python -m tangerine.findings          # regenerate reports/ and figures
 
 Docker works too: `make all` (build → pipeline → test → findings) or `make app`.
 
+### Point-in-time builds
+
+`python -m tangerine.pipeline --as-of 2024-06` builds the warehouse as it would have looked at the end of June 2024, written to `warehouse/tangerine_asof_2024-06.duckdb`. That build:
+
+- holds no month, transaction, account, card or loan that starts after the cutoff;
+- decides whether a loan is running from its start date and duration, not from its final status;
+- leaves out facts that were only known later: loan status and default (NULL) and the standing-order snapshot;
+- leaves out accounts with no history by the cutoff, so asking for one raises `UnknownAccount`.
+
+The default build (no `--as-of`) is the full data through 2025-12 and is unchanged. Later phases use this for backtesting: score customers with what was known then, and check against what happened after.
+
 ## Tests
 
 ```bash

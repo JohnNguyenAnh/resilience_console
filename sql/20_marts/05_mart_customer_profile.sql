@@ -8,7 +8,8 @@
 --   typical_spending         = S = median(money_out)
 --   typical_household_bills  = H = median(household_bills)
 --   buffer                   = B = mean(avg_daily_balance) over the LAST 6 rows by month
---   running_loan_payment     = P = loans.monthly_payment if status C or D, else 0
+--   running_loan_payment     = P = loans.monthly_payment if the loan is running at the build's reference date
+--                                  (start <= date < end; for the full 2025-12 build = status C or D), else 0
 create or replace table marts.mart_customer_profile as
 with t as (
     select
@@ -105,7 +106,7 @@ comment on column marts.mart_customer_profile.typical_fixed_costs is 'JUDGE F �
 comment on column marts.mart_customer_profile.typical_spending is 'JUDGE S — typical monthly spending = median of money_out. CAD/month.';
 comment on column marts.mart_customer_profile.typical_household_bills is 'JUDGE H — typical household bills = median of household_bills. Rent / utility shocks scale this. CAD/month.';
 comment on column marts.mart_customer_profile.buffer is 'JUDGE B — savings buffer = mean of avg_daily_balance over the account''s last 6 months. CAD.';
-comment on column marts.mart_customer_profile.running_loan_payment is 'JUDGE P — loan monthly payment if the loan is still running at end of 2025 (status C or D), else 0. CAD/month.';
+comment on column marts.mart_customer_profile.running_loan_payment is 'JUDGE P — loan monthly payment if the loan is still running at the build''s reference date (end of 2025 for the full build: status C or D), else 0. CAD/month.';
 comment on column marts.mart_customer_profile.typical_discretionary_spending is 'OURS (D) — median of cash withdrawals + card withdrawals + unlabelled transfers out: the spending a customer could cut. CAD/month.';
 comment on column marts.mart_customer_profile.lean_month_income_p25 is 'OURS — income in a lean month = 25th percentile of the account''s own monthly money_in. Used by the stress runway. CAD/month.';
 comment on column marts.mart_customer_profile.typical_monthly_surplus is 'typical_income - typical_spending. Positive = saves money in a typical month. CAD/month.';
@@ -127,7 +128,7 @@ comment on column marts.mart_customer_profile.branch_region is 'Region of the br
 comment on column marts.mart_customer_profile.has_card is 'True if anyone on the account holds a card.';
 comment on column marts.mart_customer_profile.best_card_type is 'gold > classic > junior, or none.';
 comment on column marts.mart_customer_profile.has_loan is 'True if the account ever took a loan.';
-comment on column marts.mart_customer_profile.loan_status is 'A repaid, B defaulted, C running OK, D running in debt; NULL if no loan.';
+comment on column marts.mart_customer_profile.loan_status is 'A repaid, B defaulted, C running OK, D running in debt; NULL if no loan, and NULL in a point-in-time build (only known at the end of the data).';
 comment on column marts.mart_customer_profile.loan_monthly_payment is 'Loan monthly payment whatever the status, CAD. NULL if no loan.';
 comment on column marts.mart_customer_profile.loan_end_date is 'Date the loan ends (start + duration). NULL if no loan.';
 comment on column marts.mart_customer_profile.is_volatile_income is 'FLAG — income_volatility_cv above the volatile_income_cv threshold (0.45, top quartile).';

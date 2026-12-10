@@ -7,4 +7,5 @@ select
     district_id::integer    as branch_district_id,   -- branch where the account is held
     frequency               as statement_frequency,
     account_opened::date    as account_opened_date
-from raw.accounts;
+from raw.accounts
+where account_opened::date <= date '{{REFERENCE_DATE}}';  -- point-in-time: accounts opened later don't exist yet
