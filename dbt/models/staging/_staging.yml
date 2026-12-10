@@ -1,0 +1,163 @@
+version: 2
+
+models:
+  - name: stg_districts
+    description: The bank's 77 original regions. District 69 keeps its NULL 2022 unemployment and crime values.
+    columns:
+      - name: district_id
+        description: District ID.
+        data_tests: [unique, not_null]
+      - name: average_monthly_salary
+        description: Average monthly salary in the district, CAD (renamed from average_salary).
+
+  - name: stg_accounts
+    description: One bank account. Point-in-time builds leave out accounts opened after the reference date.
+    columns:
+      - name: account_id
+        description: Account ID.
+        data_tests: [unique, not_null]
+      - name: branch_district_id
+        description: District of the branch where the account is held.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_districts')
+                field: district_id
+      - name: statement_frequency
+        description: How often the account gets a statement.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['monthly statement', 'weekly statement', 'statement after each transaction']
+
+  - name: stg_clients
+    description: One person, with age on the build's reference date.
+    columns:
+      - name: client_id
+        description: Client ID.
+        data_tests: [unique, not_null]
+      - name: home_district_id
+        description: District the client lives in.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_districts')
+                field: district_id
+
+  - name: stg_dispositions
+    description: Links a client to an account with a role.
+    columns:
+      - name: disposition_id
+        description: Disposition ID.
+        data_tests: [unique, not_null]
+      - name: client_id
+        description: The client.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_clients')
+                field: client_id
+      - name: account_id
+        description: The account.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: role
+        description: owner or authorized user.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['owner', 'authorized user']
+
+  - name: stg_account_owner
+    description: The owner of each account, with gender, age and home district.
+    columns:
+      - name: account_id
+        description: Account ID; exactly one owner per account.
+        data_tests: [unique, not_null]
+
+  - name: stg_cards
+    description: The best card each account holds (gold > classic > junior).
+    columns:
+      - name: account_id
+        description: Account ID (only accounts with a card).
+        data_tests: [unique, not_null]
+      - name: best_card_type
+        description: gold, classic or junior.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['gold', 'classic', 'junior']
+
+  - name: stg_loans
+    description: >
+      At most one loan per account. "Running" is decided by dates at the reference date; status and
+      default are NULL in a point-in-time build (only known at the end of the data).
+    columns:
+      - name: loan_id
+        description: Loan ID.
+        data_tests: [unique, not_null]
+      - name: account_id
+        description: The account; at most one loan each.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: loan_status
+        description: A = finished, repaid; B = finished, defaulted; C = running, OK; D = running, in debt.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['A', 'B', 'C', 'D']
+
+  - name: stg_standing_orders
+    description: Recurring payment instructions; an undated end-of-data snapshot (empty in a point-in-time build).
+    columns:
+      - name: order_id
+        description: Standing order ID.
+        data_tests: [unique, not_null]
+      - name: purpose
+        description: Purpose label; a blank purpose becomes 'other'.
+        data_tests: [not_null]
+
+  - name: stg_monthly_summary
+    description: >
+      One account in one month; every judge number comes from this table. Quiet (all-zero) months are kept
+      on purpose: the judge medians include them.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "(account_id::text || ' ' || month)"
+    columns:
+      - name: account_id
+        description: Account ID.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: month
+        description: YYYY-MM, kept as text.
+        data_tests: [not_null]
+      - name: fixed_costs
+        description: household_bills + insurance + loan_payments.
+      - name: discretionary_spending
+        description: cash_withdrawals_genuine + card_withdrawals + transfers_out_other.
+
+  - name: stg_transactions
+    description: Single transactions, for drill-downs on one account only. Same-day rows are not in time order.
+    columns:
+      - name: transaction_id
+        description: Transaction ID.
+        data_tests: [unique, not_null]
+      - name: purpose
+        description: Purpose label; blank = not labelled.

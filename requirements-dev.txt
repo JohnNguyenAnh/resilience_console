@@ -5,3 +5,5 @@ ruff==0.17.6
 httpx2==2.18.1  # starlette.testclient (plain httpx is deprecated there)
 jupyterlab==4.6.7
 nbconvert==7.17.2
+dbt-core==1.12.8
+dbt-postgres==1.11.0

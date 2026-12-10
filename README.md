@@ -67,6 +67,7 @@ cp .env.example .env                 # then replace every change-me with a long 
 docker compose up -d --wait postgres # start; the first start creates schemas and roles
 docker compose down -v               # reset: deletes the data volume; the next start runs the init script again
 python -m tangerine.ingest.load_raw  # load the 9 CSVs into schema raw (~5 s; safe to re-run, logged in raw._load_log)
+python -m tangerine.dbt_run build   # dbt: build and test the models in dbt/ (any dbt command works; .env is loaded for you)
 pytest -m postgres -q                # tests that need the running database
 ```
 

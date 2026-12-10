@@ -1,0 +1,27 @@
+name: tangerine
+version: "1.0.0"
+profile: tangerine
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false   # nothing about this project leaves the machine
+
+vars:
+  # The cutoff of the build. Postgres runs only the default (full-data) build in Phase 2;
+  # point-in-time builds stay on DuckDB for the Phase 3 backtest.
+  last_data_month: "2025-12"
+  reference_date: "2025-12-31"
+  full_data_month: "2025-12"   # = tangerine.config.LAST_DATA_MONTH
+
+models:
+  tangerine:
+    +materialized: table
+    staging:
+      +schema: staging
+    marts:
+      +schema: marts

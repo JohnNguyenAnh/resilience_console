@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      The nine CSVs from Tangerine/data/, loaded as is by `python -m tangerine.ingest.load_raw`
+      (explicit types in sql/postgres/raw_tables.sql; every load is logged in raw._load_log).
+    schema: raw
+    tables:
+      - name: districts
+        description: The bank's 77 original regions. District 69 has NULL 2022 unemployment and crime figures.
+      - name: accounts
+        description: One row per bank account.
+      - name: clients
+        description: One row per person.
+      - name: dispositions
+        description: Links a client to an account with a role (owner / authorized user).
+      - name: cards
+        description: Cards, issued to a disposition.
+      - name: loans
+        description: At most one loan per account; status A/B/C/D.
+      - name: standing_orders
+        description: Recurring payment instructions; an undated end-of-data snapshot.
+      - name: monthly_summary
+        description: One account in one month; the source of every judge number.
+      - name: transactions
+        description: Single transactions (about 1.06M rows).
