@@ -1,4 +1,5 @@
--- staging.stg_clients — one person. Age is measured on the last day of data (2025-12-31).
+-- staging.stg_clients — one person. Age is measured on the build's reference date (the last day of its cutoff
+-- month; 2025-12-31 for the full build).
 -- Grain: one row per client_id.
 create schema if not exists staging;
 create or replace table staging.stg_clients as

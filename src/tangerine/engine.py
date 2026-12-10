@@ -248,15 +248,16 @@ def _goal(profile: dict, target_months: int) -> dict[str, Any]:
     surplus = I - S
     goal = {"months": target_months, "target_buffer": target, "still_needed": still_needed,
             "status": "goal_met", "monthly_saving": 0.0, "months_to_reach": 0, "cut_pct": None}
-    if S <= 0 or still_needed == 0:
+    if still_needed == 0:  # incl. S <= 0 with B >= 0: a $0 target that the buffer covers
         return goal
     if surplus > 0:
         saving = _round_to_10(min(surplus, th("savings_share_of_surplus") * surplus
                                   + th("savings_share_of_discretionary") * D))
         if saving <= 0:
             saving = round(surplus, 2)
-        return {**goal, "status": "saving", "monthly_saving": saving,
-                "months_to_reach": math.ceil(still_needed / saving)}
+        if saving > 0:  # a surplus under half a cent is no surplus: fall through to the cuts rule
+            return {**goal, "status": "saving", "monthly_saving": saving,
+                    "months_to_reach": math.ceil(still_needed / saving)}
     deadline = th("goal_plan_deadline_months")
     needed_per_month = still_needed / deadline + (S - I)  # stop the bleed + build the fund
     pct = needed_per_month / D if D > 0 else math.inf
@@ -273,6 +274,13 @@ def _goal(profile: dict, target_months: int) -> dict[str, Any]:
                 "cut_amount": backup_cut * D,
                 "months_to_reach": math.ceil(still_needed / saved)}
     return {**slow, "status": "not_reachable", "monthly_saving": None, "months_to_reach": None}
+
+
+def _progress(buffer: float, target: float) -> float:
+    """Share of a milestone already saved, 0..1 (3 dp). A $0 target is full unless the account is overdrawn."""
+    if target <= 0:
+        return 1.0 if buffer >= 0 else 0.0
+    return round(min(max(buffer, 0.0) / target, 1.0), 3)
 
 
 def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut: float | None = None,
@@ -300,24 +308,29 @@ def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut
          "months_to_reach": m["months_to_reach"], "monthly_saving": m["monthly_saving"],
          # how: 'goal_met' | 'saving' (from the surplus) | 'needs_cuts' | 'not_realistic' (at the backup cut)
          # | 'not_reachable'; cut_pct / cut_amount = the discretionary cut that saving depends on, if any
-         "status": m["status"], "cut_pct": m["cut_pct"], "cut_amount": m.get("cut_amount")}
+         "status": m["status"], "cut_pct": m["cut_pct"], "cut_amount": m.get("cut_amount"),
+         "progress_pct": _progress(B, m["target_buffer"])}
         for m in (_goal(profile, n) for n in config.GOAL_MILESTONES_MONTHS)
     ]
+    # The plan-level numbers are the chosen milestone's, so the two never disagree.
+    plan.monthly_saving, plan.months_to_goal = goal["monthly_saving"], goal["months_to_reach"]
     deadline = th("goal_plan_deadline_months")
-    if S <= 0:
+    if S <= 0 and goal["status"] == "goal_met":
         plan.goal_summary = "No regular spending recorded, so there is nothing to cover. Keep the buffer as is."
+    elif S <= 0:
+        plan.goal_summary = (f"No regular spending recorded, but the balance is ${-B:,.0f} below zero: bring it "
+                             "back to zero first."
+                             + (f" Saving ${goal['monthly_saving']:,.0f}/month does that in about "
+                                f"{goal['months_to_reach']} months." if goal["status"] == "saving" else ""))
     elif goal["status"] == "goal_met":
         plan.goal_summary = (f"Goal already met: the ${B:,.0f} buffer covers {B / S:.1f} months of spending "
                              f"(target {target_months} months). Keep it there.")
     elif goal["status"] == "saving":
-        plan.monthly_saving = goal["monthly_saving"]
-        plan.months_to_goal = goal["months_to_reach"]
         plan.goal_summary = (f"Save ${plan.monthly_saving:,.0f}/month toward a {target_months}-month emergency "
                              f"fund (${target:,.0f}). ${still_needed:,.0f} to go: about "
                              f"{plan.months_to_goal} months.")
     elif goal["status"] == "needs_cuts":
         plan.goal_discretionary_cut_pct = goal["cut_pct"]
-        plan.monthly_saving = goal["monthly_saving"]
         plan.goal_summary = (f"Spending is above income in a typical month, so saving needs a cut: trim "
                              f"discretionary spending by {goal['cut_pct']:.0%} (${goal['needed_per_month']:,.0f}"
                              f"/month) to reach a {target_months}-month fund (${target:,.0f}) in {deadline:g} months.")
@@ -326,8 +339,6 @@ def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut
         head = f"Not realistic in {deadline:g} months: a {target_months}-month fund (${target:,.0f}) would need "
         if goal["status"] == "not_realistic":
             plan.goal_discretionary_cut_pct = goal["cut_pct"]
-            plan.monthly_saving = goal["monthly_saving"]
-            plan.months_to_goal = goal["months_to_reach"]
             plan.goal_summary = head + (f"a {needed:.0%} cut of discretionary spending. "
                                         f"At a {goal['backup_cut_pct']:.0%} cut (${goal['backup_cut_amount']:,.0f}"
                                         f"/month), a {target_months}-month fund takes about "
@@ -385,7 +396,8 @@ def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut
 
 
 # ── Context notes ────────────────────────────────────────────────────────────
-def context_notes(profile: dict, shock: Shock | str | None = None) -> list[str]:
+def context_notes(profile: dict, shock: Shock | str | None = None,
+                  as_of_month: str = config.LAST_DATA_MONTH) -> list[str]:
     """Plain-English warnings a banker should say out loud."""
     shock = as_shock(shock)
     p = profile
@@ -421,7 +433,8 @@ def context_notes(profile: dict, shock: Shock | str | None = None) -> list[str]:
     if p["has_short_history"]:
         notes.append(f"Only {p['months_of_history']} months of history: the typical numbers are less reliable.")
     if p["is_stale_account"]:
-        notes.append(f"Data ends in {p['last_month']}, before December 2025: the buffer may be out of date.")
+        notes.append(f"Data ends in {p['last_month']}, before the rest of the data ({as_of_month}): the buffer "
+                     "may be out of date.")
     return notes
 
 
@@ -519,7 +532,7 @@ def plan_figures(profile: dict, shock: Shock | str | None, months: list[dict], h
 _RATIO_FIELDS = {"income_volatility_cv", "lean_month_share", "pension_income_share", "cash_income_share",
                  "balance_vs_12m_peak", "buffer_months_of_spending",
                  "backup_discretionary_cut_pct", "backup_cut_needed_for_goal_runway_pct",
-                 "goal_discretionary_cut_pct", "cut_pct"}
+                 "goal_discretionary_cut_pct", "cut_pct", "progress_pct"}
 _RUNWAY_FIELDS = {"months", "backup_runway_months"}
 
 
@@ -564,7 +577,7 @@ def run(account_id: int | str, shock: Shock | str | None, repo: ProfileRepositor
             "rows": path.to_dict("records"),
         },
         "plan": asdict(plan),
-        "notes": context_notes(profile, shock),
+        "notes": context_notes(profile, shock, repo.as_of_month),
     })
 
 

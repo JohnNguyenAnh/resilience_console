@@ -122,7 +122,7 @@ comment on column marts.mart_customer_profile.ever_overdrawn is 'True if any day
 comment on column marts.mart_customer_profile.total_days_overdrawn is 'Total days in the history that ended below zero.';
 comment on column marts.mart_customer_profile.days_overdrawn_last_6_months is 'Days below zero in the last 6 months.';
 comment on column marts.mart_customer_profile.balance_vs_12m_peak is 'Last month''s average balance divided by the highest monthly average balance in the last 12 months (1 = at its peak, 0.3 = down 70%).';
-comment on column marts.mart_customer_profile.owner_age_years is 'Owner age in whole years on 2025-12-31.';
+comment on column marts.mart_customer_profile.owner_age_years is 'Owner age in whole years on the build''s reference date (2025-12-31 for the full build).';
 comment on column marts.mart_customer_profile.owner_gender is 'Owner gender (M / F).';
 comment on column marts.mart_customer_profile.branch_region is 'Region of the branch.';
 comment on column marts.mart_customer_profile.has_card is 'True if anyone on the account holds a card.';
@@ -137,6 +137,6 @@ comment on column marts.mart_customer_profile.has_overdraft_history is 'FLAG —
 comment on column marts.mart_customer_profile.is_balance_sliding is 'FLAG — balance_vs_12m_peak below 0.50: savings are draining.';
 comment on column marts.mart_customer_profile.has_loan_in_debt is 'FLAG — loan status D (running, client in debt).';
 comment on column marts.mart_customer_profile.has_short_history is 'FLAG — fewer than 18 months of data; medians are less reliable.';
-comment on column marts.mart_customer_profile.is_stale_account is 'FLAG — data ends before 2025-12, so the buffer is older than the others.';
+comment on column marts.mart_customer_profile.is_stale_account is 'FLAG — data ends before the build''s last month (2025-12 for the full build), so the buffer is older than the others.';
 comment on column marts.mart_customer_profile.has_negative_buffer is 'FLAG — buffer is 0 or below: runway is 0 under any shock.';
 comment on column marts.mart_customer_profile.has_zero_income is 'FLAG — typical income is 0 (dormant or irregular account).';

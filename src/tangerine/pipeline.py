@@ -157,12 +157,25 @@ def print_quality(results: dict[str, int]) -> bool:
     return all(n == 0 for n in results.values())
 
 
+def first_data_month(data_dir: Path | None = None) -> str:
+    """Earliest month in monthly_summary.csv, read straight from the CSV (no warehouse needed)."""
+    path = Path(data_dir or config.DATA_DIR) / "monthly_summary.csv"
+    con = duckdb.connect()
+    try:
+        return con.execute(f"select min(month) from read_csv('{path.as_posix()}', all_varchar = true)").fetchone()[0]
+    finally:
+        con.close()
+
+
 def build(as_of: str | None = None, warehouse_dir: Path | None = None) -> Path:
     """Build the warehouse as of a month (default: all data) and return its path. Raises if a quality check fails.
 
     Writes tangerine.duckdb for the default build, tangerine_asof_<YYYY-MM>.duckdb otherwise.
     """
     settings = build_settings(as_of, warehouse_dir)
+    first = first_data_month()
+    if settings.last_data_month < first:
+        raise ValueError(f'invalid --as-of "{settings.last_data_month}": before the first month of data ({first})')
     started = time.perf_counter()
     print(f"Raw data : {config.DATA_DIR}")
     print(f"Warehouse: {settings.warehouse_path} (as of {settings.last_data_month})")
@@ -197,15 +210,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="only run the data-quality checks")
     parser.add_argument("--as-of", metavar="YYYY-MM", help="point-in-time build: only data known at the end of this month")
     args = parser.parse_args(argv)
-    if args.check:
-        settings = build_settings(args.as_of)
-        con = connect(read_only=True, path=settings.warehouse_path)
-        ok = print_quality(run_quality_checks(con, settings))
-        con.close()
-        return 0 if ok else 1
     try:
+        if args.check:
+            settings = build_settings(args.as_of)
+            con = connect(read_only=True, path=settings.warehouse_path)
+            ok = print_quality(run_quality_checks(con, settings))
+            con.close()
+            return 0 if ok else 1
         build(args.as_of)
-    except RuntimeError as e:
+    except (ValueError, RuntimeError) as e:  # bad --as-of, or failed quality checks: a message, not a traceback
         print(e, file=sys.stderr)
         return 1
     return 0

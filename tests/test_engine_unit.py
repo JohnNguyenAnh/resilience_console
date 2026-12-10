@@ -171,3 +171,52 @@ def test_goal_with_no_discretionary_spending_says_so_once(fake):
     assert plan.goal_status == "not_reachable"
     assert "no discretionary spending to cut, so it is not reachable by cuts alone" in plan.goal_summary
     assert "Even a" not in plan.goal_summary
+
+
+# ── Phase 2 Task 1: milestone edge cases and progress ────────────────────────
+def test_dormant_negative_buffer_not_reached(fake):
+    """S = 0 gives a $0 target, but an overdrawn account has not reached a fund."""
+    plan = engine.make_plan(_goal_profile(fake, typical_spending=0.0, typical_income=0.0, buffer=-200.0), "no_shock")
+    for m in plan.milestones:
+        assert m["reached"] is False
+        assert m["progress_pct"] == 0.0
+
+
+def test_progress_pct(fake):
+    plan = engine.make_plan(_goal_profile(fake, typical_spending=1000.0, buffer=2500.0, typical_income=1500.0),
+                            "no_shock")
+    assert [m["progress_pct"] for m in plan.milestones] == [1.0, 0.833, 0.417]
+
+
+def test_progress_pct_dormant_is_full(fake):
+    plan = engine.make_plan(_goal_profile(fake, typical_spending=0.0, typical_income=0.0, buffer=50.0), "no_shock")
+    assert [m["progress_pct"] for m in plan.milestones] == [1.0, 1.0, 1.0]
+
+
+def _agreement_cases(fake):
+    for account_id in fake.account_ids():
+        for preset in PRESETS:
+            yield f"{account_id}/{preset}", fake.get_profile(account_id), preset
+    # none of the synthetic accounts has a needs_cuts goal, so add one (49% cut, see _gap_profile)
+    yield "needs_cuts", _gap_profile(fake, 340.0), "no_shock"
+
+
+def test_plan_and_milestone_agree(fake):
+    statuses = set()
+    for label, profile, preset in _agreement_cases(fake):
+        plan = engine.make_plan(profile, preset)
+        chosen = next(m for m in plan.milestones if m["months"] == plan.target_buffer_months)
+        statuses.add(chosen["status"])
+        assert chosen["status"] == plan.goal_status, label
+        if chosen["status"] == "needs_cuts":
+            assert plan.months_to_goal == chosen["months_to_reach"], label
+        if chosen["status"] == "goal_met":
+            assert plan.monthly_saving == chosen["monthly_saving"], label
+    assert {"needs_cuts", "goal_met"} <= statuses
+
+
+def test_tiny_surplus_no_division_error(fake):
+    profile = _goal_profile(fake, typical_income=1000.004, typical_spending=1000.0, buffer=0.0,
+                            typical_discretionary_spending=100.0)
+    plan = engine.make_plan(profile, "no_shock")
+    assert plan.goal_status in {"needs_cuts", "not_realistic", "not_reachable"}  # $0.004 is no surplus

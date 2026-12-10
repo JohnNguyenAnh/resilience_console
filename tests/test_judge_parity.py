@@ -43,9 +43,13 @@ def test_judge_number_matches_oracle(warehouse_profile, oracle, column):
                                f"oracle={oracle.at[worst, column]}")
 
 
-def test_running_loan_status_rule_equals_date_rule(warehouse_profile, oracle):
-    """P from status C/D (SQL) == P from loan_start + duration > 2025-12-31 (oracle)."""
+def test_running_loan_payment_matches_oracle_and_status(warehouse_profile, oracle):
+    """P is decided by dates in both SQL and the oracle; on the full data it must also agree with the
+    status column (C or D = running), which point-in-time builds cannot use."""
     assert (warehouse_profile["running_loan_payment"] == oracle["running_loan_payment"]).all()
+    loans = warehouse_profile[warehouse_profile["has_loan"]]
+    assert len(loans) == 682
+    assert (loans["loan_status"].isin(["C", "D"]) == (loans["running_loan_payment"] > 0)).all()
 
 
 def test_shock_runways_match_oracle(con, data_dir):

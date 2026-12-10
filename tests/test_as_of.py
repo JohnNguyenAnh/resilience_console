@@ -134,3 +134,36 @@ def test_default_build_unchanged(tmp_path_factory, data_dir):
         got = repo.get_profile(account_id)
         for col in oracle.columns:
             assert got[col] == pytest.approx(oracle.at[account_id, col], abs=0.01), (account_id, col)
+    # ...and the 5 twist runways, with the parity rule: same no-shortfall pattern, within one 0.1 step.
+    import duckdb
+
+    con = duckdb.connect(str(path), read_only=True)
+    try:
+        runways = con.execute("select * from marts.mart_shock_runways").df().set_index("account_id").sort_index()
+    finally:
+        con.close()
+    twists = judge_reference.twist_runways(data_dir).sort_index()
+    assert runways.index.equals(twists.index)
+    for twist in twists.columns:
+        a, b = runways[f"runway_{twist}"], twists[twist]
+        assert (a.isna() == b.isna()).all(), twist
+        assert np.isclose(a.fillna(-1), b.fillna(-1), atol=0.1 + 1e-9).all(), twist
+        assert (a.fillna(-1) == b.fillna(-1)).mean() > 0.999, twist
+
+
+def test_cli_bad_as_of_message():
+    import subprocess
+    import sys
+
+    r = subprocess.run([sys.executable, "-m", "tangerine.pipeline", "--as-of", "2025-13"],
+                       capture_output=True, text=True, cwd=config.PROJECT_ROOT)
+    assert r.returncode != 0
+    assert 'invalid --as-of "2025-13": use YYYY-MM' in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_as_of_before_data_refuses(tmp_path, csv_months):
+    first = csv_months["month"].min()
+    with pytest.raises(ValueError, match=first):
+        pipeline.build(as_of="2019-01", warehouse_dir=tmp_path)
+    assert not any(tmp_path.iterdir()), "nothing should be built for a cutoff before the data"

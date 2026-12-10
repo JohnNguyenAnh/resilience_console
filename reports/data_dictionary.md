@@ -36,20 +36,20 @@ One row per account: branch, owner, card and loan details.
 | `statement_frequency` | VARCHAR | How often statements are issued. |
 | `owner_client_id` | INTEGER | Client ID of the account owner. |
 | `owner_gender` | VARCHAR | Owner gender (M / F). |
-| `owner_age_years` | INTEGER | Owner age in whole years on 2025-12-31. |
+| `owner_age_years` | INTEGER | Owner age in whole years on the build's reference date (2025-12-31 for the full build). |
 | `n_account_users` | BIGINT | Number of people linked to the account (owner + authorized users). |
 | `has_card` | BOOLEAN | True if anyone on the account holds a card. |
 | `best_card_type` | VARCHAR | Best card on the account: gold > classic > junior, or none. |
 | `has_loan` | BOOLEAN | True if the account ever took a loan (max one loan per account). |
 | `loan_id` | INTEGER | Loan ID, NULL if no loan. |
-| `loan_status` | VARCHAR | A = finished, repaid; B = finished, defaulted; C = running, OK; D = running, in debt. |
+| `loan_status` | VARCHAR | A = finished, repaid; B = finished, defaulted; C = running, OK; D = running, in debt. NULL in a point-in-time build (only known at the end of the data). |
 | `loan_status_meaning` | VARCHAR | Plain-English loan status. |
 | `loan_amount` | DOUBLE | Loan size, CAD. |
 | `loan_monthly_payment` | DOUBLE | Loan monthly payment, CAD (whatever the loan status). |
 | `loan_start_date` | DATE | Date the loan was granted. |
 | `loan_end_date` | DATE | Loan start date + duration. |
-| `loan_is_running` | BOOLEAN | True if the loan is still running at the end of 2025 (status C or D). |
-| `loan_is_defaulted` | BOOLEAN | True if the loan defaulted (status B or D). |
+| `loan_is_running` | BOOLEAN | True if the loan is running at the build's reference date (start <= date < start + duration); for the full build this equals status C or D. |
+| `loan_is_defaulted` | BOOLEAN | True if the loan defaulted (status B or D). NULL in a point-in-time build. |
 
 ## `marts.dim_district`
 
@@ -173,7 +173,7 @@ One row per account: the judges' numbers (I, F, S, H, B, P), our context numbers
 | `total_days_overdrawn` | INTEGER | Total days in the history that ended below zero. |
 | `days_overdrawn_last_6_months` | INTEGER | Days below zero in the last 6 months. |
 | `balance_vs_12m_peak` | DOUBLE | Last month's average balance divided by the highest monthly average balance in the last 12 months (1 = at its peak, 0.3 = down 70%). |
-| `owner_age_years` | INTEGER | Owner age in whole years on 2025-12-31. |
+| `owner_age_years` | INTEGER | Owner age in whole years on the build's reference date (2025-12-31 for the full build). |
 | `owner_gender` | VARCHAR | Owner gender (M / F). |
 | `branch_region` | VARCHAR | Region of the branch. |
 | `has_card` | BOOLEAN | True if anyone on the account holds a card. |
@@ -188,7 +188,7 @@ One row per account: the judges' numbers (I, F, S, H, B, P), our context numbers
 | `is_balance_sliding` | BOOLEAN | FLAG — balance_vs_12m_peak below 0.50: savings are draining. |
 | `has_loan_in_debt` | BOOLEAN | FLAG — loan status D (running, client in debt). |
 | `has_short_history` | BOOLEAN | FLAG — fewer than 18 months of data; medians are less reliable. |
-| `is_stale_account` | BOOLEAN | FLAG — data ends before 2025-12, so the buffer is older than the others. |
+| `is_stale_account` | BOOLEAN | FLAG — data ends before the build's last month (2025-12 for the full build), so the buffer is older than the others. |
 | `has_negative_buffer` | BOOLEAN | FLAG — buffer is 0 or below: runway is 0 under any shock. |
 | `has_zero_income` | BOOLEAN | FLAG — typical income is 0 (dormant or irregular account). |
 

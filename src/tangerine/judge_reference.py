@@ -38,8 +38,8 @@ def judge_numbers(data_dir: Path) -> pd.DataFrame:
         "typical_household_bills": g["household_bills"].median(),  # H
         "buffer": g["avg_daily_balance"].apply(lambda s: s.iloc[-6:].mean()),  # B
     })
-    # P: "still running at the end of 2025" from dates, NOT from the status column,
-    # so this also cross-checks the status-based rule used in SQL.
+    # P: "still running at the end of 2025" from dates (start + duration), never from the status column.
+    # The SQL uses the same date rule; test_judge_parity also checks it agrees with status C/D on the full data.
     loans = pd.read_csv(Path(data_dir) / "loans.csv", parse_dates=["loan_start"])
     loan_end = loans.apply(lambda r: r["loan_start"] + pd.DateOffset(months=int(r["duration_months"])), axis=1)
     running = loans[loan_end > pd.Timestamp("2025-12-31")].set_index("account_id")["monthly_payment"]

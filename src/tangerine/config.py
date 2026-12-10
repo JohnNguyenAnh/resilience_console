@@ -49,10 +49,10 @@ def as_of_settings(as_of: str | None = None) -> tuple[str, date]:
         year, mon = (int(x) for x in month.split("-"))
         last_day = calendar.monthrange(year, mon)[1]
     except ValueError:
-        raise ValueError(f"as_of must look like YYYY-MM, got {month!r}") from None
+        raise ValueError(f'invalid --as-of "{month}": use YYYY-MM') from None
     month = f"{year:04d}-{mon:02d}"
     if month > LAST_DATA_MONTH:
-        raise ValueError(f"as_of {month} is after the last month of data ({LAST_DATA_MONTH})")
+        raise ValueError(f'invalid --as-of "{month}": after the last month of data ({LAST_DATA_MONTH})')
     return month, date(year, mon, last_day)
 
 EXPECTED_RAW_ROW_COUNTS = {
