@@ -18,6 +18,11 @@ jobs:
             requirements.txt
             requirements-dev.txt
 
+      # Node runs tests/js/render_smoke.js (app.js rendered without a browser; see tests/test_app_js.py).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 

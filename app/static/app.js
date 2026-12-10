@@ -84,19 +84,30 @@ async function load() {
   const id = $("account").value.trim();
   if (!id) return;
   $("error").hidden = true;
+  // Three different failures, three honest messages: no connection, a bad reply, or a bug in this page.
+  let r, data;
   try {
-    const r = await fetch(`/api/plan/${encodeURIComponent(id)}?${query()}`);
-    const data = await r.json();
-    if (!r.ok) {
-      const d = data.detail;
-      if (d && d.suggestions) return showError(`Account ${id} doesn't exist. Account IDs have gaps, so most numbers aren't real accounts.`, d.suggestions);
-      if (r.status === 422) return showError("Check the inputs: account ID must be a whole number and amounts can't be negative.");
-      return showError(typeof d === "string" ? d : "Could not run that shock.");
-    }
+    r = await fetch(`/api/plan/${encodeURIComponent(id)}?${query()}`);
+  } catch (e) {
+    return showError(`Could not reach the server: ${e.message}`);
+  }
+  try {
+    data = await r.json();
+  } catch (e) {
+    return showError(`The server sent an unreadable reply (HTTP ${r.status}).`);
+  }
+  if (!r.ok) {
+    const d = data.detail;
+    if (d && d.suggestions) return showError(`Account ${id} doesn't exist. Account IDs have gaps, so most numbers aren't real accounts.`, d.suggestions);
+    if (r.status === 422) return showError("Check the inputs: account ID must be a whole number and amounts can't be negative.");
+    return showError(typeof d === "string" ? d : `The server could not run that shock (HTTP ${r.status}).`);
+  }
+  try {
     if (activePreset) fillAdjusters(data);
     render(data);
   } catch (e) {
-    showError(`Could not reach the server: ${e.message}`);
+    console.error(e);
+    showError(`The page hit a bug while showing the results (${e.name}: ${e.message}). The server answered fine; please report this.`);
   }
 }
 
@@ -241,6 +252,7 @@ function renderNext(nx) {
 function renderSavings(sim, hints) {
   const at = (s, m) => (sim.rows.find((r) => r.scenario === s && r.month === m) || {}).balance;
   const last = Math.max(...sim.rows.map((r) => r.month));
+  const plan12 = at("with_plan", last), shock12 = at("shocked", last); // engine balances, looked up as-is
   const saved = hints.balance_kept_by_plan; // from the API: no money math in the browser
   const s0 = sim.months_until_zero_shocked, p0 = sim.months_until_zero_with_plan;
   const startsNegative = at("shocked", 0) < 0;
@@ -556,7 +568,12 @@ function drawBars(sim) {
 
 // ── Boot ────────────────────────────────────────────────────────────────────
 async function init() {
-  const meta = await (await fetch("/api/meta")).json();
+  let meta;
+  try {
+    meta = await (await fetch("/api/meta")).json();
+  } catch (e) {
+    return showError(`Could not reach the server: ${e.message}`);
+  }
   $("presets").replaceChildren(...Object.entries(meta.presets).map(([name, desc]) => {
     const b = el("button", "chip", PRESET_LABELS[name] || name);
     b.type = "button"; b.dataset.preset = name; b.title = desc;
@@ -591,4 +608,7 @@ async function init() {
   load();
 }
 
-init().catch((e) => showError(`Could not reach the server: ${e.message}`));
+init().catch((e) => {
+  console.error(e);
+  showError(`The page hit a bug while starting (${e.name}: ${e.message}). Please report this.`);
+});
