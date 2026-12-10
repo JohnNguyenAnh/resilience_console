@@ -41,3 +41,6 @@ node_modules/
 .claude/
 .DS_Store
 Thumbs.db
+
+# --- Golden snapshots holding real dataset values (local only; the repo is public) ---
+/tests/golden/plan_snapshot.json

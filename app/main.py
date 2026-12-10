@@ -142,9 +142,22 @@ def plan(
     # Check-engine light (F10): the no-shock stress runway placed in the F10 test's zones, with the evidence.
     no_shock_stress = engine.stress_runway(repo.get_profile(account_id), "no_shock")
     result["check_engine"] = check_engine.light(no_shock_stress.months, repo)
-    look_back = build_look_back(result, history.recent_months(repo, account_id))
-    result["resilience_plan"] = {"look_back": look_back, "next_12_months": build_next_12_months(result, look_back)}
+    profile, months = repo.get_profile(account_id), history.recent_months(repo, account_id)
+    figures = engine.plan_figures(profile, shock, months, horizon=HORIZON_MONTHS)
+    look_back = build_look_back(result, months, engine.look_back(profile, months), figures)
+    result["resilience_plan"] = {"look_back": look_back,
+                                 "next_12_months": build_next_12_months(result, look_back, figures)}
+    # Numbers the page shows next to its inputs and chart, so the browser does no money math.
+    result["hints"] = {k: _round_money(figures[k]) for k in HINT_KEYS}
     return result
+
+
+HINT_KEYS = ["bills_increase_amount", "bills_judges_card_amount", "lean_vs_typical_pct", "balance_kept_by_plan",
+             "balance_kept_per_month"]
+
+
+def _round_money(x: float | None) -> float | None:
+    return None if x is None else round(x, 3)
 
 
 if __name__ == "__main__":

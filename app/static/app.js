@@ -16,6 +16,7 @@ let activePreset = "job_loss_ei55";
 let timer = null;
 let accountIds = [];
 let lastProfile = null;
+let lastHints = null; // dollar figures from the API (hints): the browser does no money math
 
 // ── Errors ──────────────────────────────────────────────────────────────────
 function showError(message, suggestions = []) {
@@ -33,21 +34,20 @@ function showError(message, suggestions = []) {
 // ── Controls ────────────────────────────────────────────────────────────────
 function syncOutputs() {
   $("income-out").textContent = `${$("income").value}%`;
-  updateHints();
 }
 
-// Live help under the two number boxes, using the current customer's own numbers.
+// Help under the two number boxes, using the current customer's own numbers. The dollar amounts come
+// from the API's hints for the shock just run (the page re-runs 300 ms after each change).
 function updateHints() {
-  const p = lastProfile;
-  if (!p) return;
-  const v = Math.max(0, Number($("bills").value) || 0);
+  const p = lastProfile, h = lastHints;
+  if (!p || !h) return;
   const H = p.typical_household_bills;
   if ($("bills-unit").value === "pct") {
     $("bills-hint").textContent = H > 0
-      ? `= ${money((v / 100) * H)}/month on this customer's ${money(H)} of bills (judges' card: 15%)`
+      ? `Bills increase = ${money(h.bills_increase_amount)}/month on this customer's ${money(H)} of bills (judges' card: 15%)`
       : "This customer has $0 household bills, so a % does nothing: switch to $ per month.";
   } else {
-    $("bills-hint").textContent = `For reference, +15% of this customer's bills = ${money(0.15 * H)}/month`;
+    $("bills-hint").textContent = `For reference, +15% of this customer's bills = ${money(h.bills_judges_card_amount)}/month`;
   }
   $("oneoff-hint").textContent = `Judges' furnace example = one month of spending: ${money(p.typical_spending)}`;
 }
@@ -118,6 +118,7 @@ function render(d) {
   $("results").hidden = false;
   $("shock-desc").textContent = `Account ${d.account_id} · shock: ${d.shock.description}`;
   lastProfile = p;
+  lastHints = d.hints;
   updateHints();
 
   $("profile").replaceChildren(
@@ -134,20 +135,20 @@ function render(d) {
   $("rw-stress").textContent = d.stress_runway.label;
   $("rw-stress-note").textContent = `Lean month: ${money(p.lean_month_income_p25)} in`;
 
-  renderCheckEngine(d.check_engine, p);
+  renderCheckEngine(d.check_engine, p, d.hints);
 
   $("notes").replaceChildren(...d.notes.map((n) => el("li", null, n)));
   $("warn-card").hidden = d.notes.length === 0;
 
   renderLookBack(d.resilience_plan.look_back);
   renderNext(d.resilience_plan.next_12_months);
-  renderSavings(d.simulation);
+  renderSavings(d.simulation, d.hints);
   drawChart(d.simulation);
 }
 
 // Check-engine light (F10): zone + plain-language evidence from the loan test; icon + label, never colour alone.
 const CE_ICON = { red: "■", amber: "▲", green: "✓" };
-function renderCheckEngine(ce, p) {
+function renderCheckEngine(ce, p, hints) {
   const box = $("ce-box");
   box.className = `ce ${ce.zone}`;
   $("ce-icon").textContent = CE_ICON[ce.zone];
@@ -166,8 +167,8 @@ function renderCheckEngine(ce, p) {
   $("why-lean").style.width = `${(lean / top) * 100}%`;
   $("why-typ-v").textContent = money(typ);
   $("why-lean-v").textContent = money(lean);
-  $("why-note").textContent = typ > 0 && lean < typ
-    ? `A lean month (about 1 in 4) brings ${Math.round((1 - lean / typ) * 100)}% less. The judges' runway uses the typical month; the stress runway uses the lean one.`
+  $("why-note").textContent = hints.lean_vs_typical_pct != null
+    ? `A lean month (about 1 in 4) brings ${Math.round(hints.lean_vs_typical_pct * 100)}% less. The judges' runway uses the typical month; the stress runway uses the lean one.`
     : "Income is steady: lean months are close to typical, so both runways agree.";
 }
 
@@ -237,17 +238,16 @@ function renderNext(nx) {
 }
 
 // ── "What the plan saves": headline numbers ─────────────────────────────────
-function renderSavings(sim) {
+function renderSavings(sim, hints) {
   const at = (s, m) => (sim.rows.find((r) => r.scenario === s && r.month === m) || {}).balance;
   const last = Math.max(...sim.rows.map((r) => r.month));
-  const plan12 = at("with_plan", last), shock12 = at("shocked", last);
-  const saved = plan12 - shock12;
+  const saved = hints.balance_kept_by_plan; // from the API: no money math in the browser
   const s0 = sim.months_until_zero_shocked, p0 = sim.months_until_zero_with_plan;
   const startsNegative = at("shocked", 0) < 0;
 
   $("kpi-saved").textContent = money(saved);
   $("kpi-saved-note").textContent = saved > 0.5
-    ? `That's ${money(saved / last)} a month that stays in the account instead of being spent.`
+    ? `That's ${money(hints.balance_kept_per_month)} a month that stays in the account instead of being spent.`
     : "Nothing discretionary to cut here: the levers are fixed costs and income.";
 
   let lasts, note;
@@ -307,7 +307,7 @@ function drawLines(sim) {
 
   // Money kept by the plan: the area between "no cuts" and "with the plan"
   const shock = by.shocked, plan = by.with_plan;
-  const saved = plan.length ? plan[plan.length - 1].balance - shock[shock.length - 1].balance : 0;
+  const saved = lastHints ? lastHints.balance_kept_by_plan : 0; // from the API
   if (saved > 0.5) {
     const top = plan.map((r) => `${x(r.month).toFixed(1)},${y(r.balance).toFixed(1)}`);
     const bottom = shock.slice().reverse().map((r) => `${x(r.month).toFixed(1)},${y(r.balance).toFixed(1)}`);
@@ -504,7 +504,7 @@ function drawBars(sim) {
 
   // Bracket on the last checkpoint: how much the plan keeps
   const g = groups[groups.length - 1];
-  const saved = g.plan - g.shock;
+  const saved = lastHints ? lastHints.balance_kept_by_plan : 0; // month-12 balance the plan keeps (from the API)
   if (saved > 0.5) {
     const xb = cx(groups.length - 1) + GAP / 2 + BAR + 12;
     const yTop = y(Math.max(g.plan, g.shock)), yBot = y(Math.min(g.plan, g.shock));

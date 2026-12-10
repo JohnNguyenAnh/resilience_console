@@ -19,6 +19,7 @@ Our numbers sit beside them, clearly labelled, and never replace them.
 from __future__ import annotations
 
 import math
+import statistics
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -372,6 +373,96 @@ def context_notes(profile: dict, shock: Shock | str | None = None) -> list[str]:
     if p["is_stale_account"]:
         notes.append(f"Data ends in {p['last_month']}, before December 2025: the buffer may be out of date.")
     return notes
+
+
+# ── Look back and plan figures (numbers behind the app's resilience plan) ────
+SPENDING_CATEGORY_COLUMNS = ["cash_withdrawals_genuine", "card_withdrawals", "transfers_out_other"]
+"""The discretionary spending categories of a month row, compared to find the biggest lever."""
+
+
+def _mean(values: list[float]) -> float:
+    """Exact mean (statistics.mean sums with fractions), so cents never flip on float error."""
+    return statistics.mean(values)
+
+
+def look_back(profile: dict, months: list[dict]) -> dict[str, Any]:
+    """Summary numbers for the account's recent months (oldest first), for the app's look-back step.
+
+    Every number the look-back wording needs, so the app layer only formats and words them.
+    Returns {"months": 0} when there is no history.
+    """
+    n = len(months)
+    if not n:
+        return {"months": 0}
+    avg_in = _mean([m["money_in"] for m in months])
+    avg_out = _mean([m["money_out"] for m in months])
+    avg_fixed = _mean([m["fixed_costs"] for m in months])
+    avg_disc = _mean([m["discretionary_spending"] for m in months])
+    bal_start, bal_end = months[0]["avg_daily_balance"], months[-1]["avg_daily_balance"]
+    category_avg = {col: _mean([m[col] for m in months]) for col in SPENDING_CATEGORY_COLUMNS}
+    top_col, top_avg = max(category_avg.items(), key=lambda kv: kv[1])
+    lowest = min(months, key=lambda m: m["money_in"])
+    D = profile["typical_discretionary_spending"]
+    th = config.threshold
+    shrank = bal_start > 0 and bal_end < th("look_back_balance_shrink_ratio") * bal_start
+    grew = bal_start > 0 and not shrank and bal_end > th("look_back_balance_grow_ratio") * bal_start
+    return {
+        "months": n,
+        "first_month": months[0]["month"],
+        "last_month": months[-1]["month"],
+        "avg_money_in": avg_in,
+        "avg_money_out": avg_out,
+        "total_net": sum(m["net_cash_flow"] for m in months),
+        "deficit_months": sum(m["net_cash_flow"] < 0 for m in months),
+        "lean_months": sum(bool(m["is_lean_month"]) for m in months),
+        "overdraft_days": sum(m["days_below_zero"] for m in months),
+        "avg_fixed_costs": avg_fixed,
+        "avg_discretionary": avg_disc,
+        "balance_start": bal_start,
+        "balance_end": bal_end,
+        "balance_trend": "shrank" if shrank else "grew" if grew else "steady",
+        "balance_shrank_pct": 1 - bal_end / bal_start if shrank else None,
+        "balance_grew_pct": bal_end / bal_start - 1 if grew else None,
+        "fixed_share_of_income": avg_fixed / avg_in if avg_in > 0 else None,
+        "top_category": top_col,
+        "top_category_avg": top_avg,
+        "top_category_share_of_spending": top_avg / avg_out if avg_out > 0 else None,
+        "lowest_income_month": lowest["month"],
+        "lowest_income": lowest["money_in"],
+        "discretionary_above_typical_pct": (
+            avg_disc / D - 1 if D > 0 and avg_disc > th("look_back_discretionary_high_ratio") * D else None),
+    }
+
+
+def plan_figures(profile: dict, shock: Shock | str | None, months: list[dict], horizon: int = 12) -> dict[str, Any]:
+    """The shock-dependent numbers behind the app's 12-month plan and its input hints.
+
+    months: the same recent rows as look_back(); horizon: the simulation length the app shows
+    (balance_kept_by_plan is measured at its last month).
+    """
+    shock = as_shock(shock)
+    judge = judge_runway(profile, shock)
+    plan = make_plan(profile, shock)
+    D, H = profile["typical_discretionary_spending"], profile["typical_household_bills"]
+    typ, lean = max(0.0, profile["typical_income"]), max(0.0, profile["lean_month_income_p25"] or 0.0)
+    avg_fixed = _mean([m["fixed_costs"] for m in months]) if months else None
+    path = simulate(profile, shock, horizon, discretionary_cut=plan.backup_discretionary_cut_pct)
+    last = path[path.month == horizon].set_index("scenario")["balance"]
+    kept = float(last["with_plan"] - last["shocked"])  # month-`horizon` balance the backup plan keeps
+    return {
+        "income_after": judge.income_after,
+        "fixed_share_of_income_after": (
+            avg_fixed / judge.income_after if avg_fixed is not None and judge.income_after > 0 else None),
+        "backup_cut_amount": plan.backup_discretionary_cut_pct * D,
+        "backup_monthly_gap": plan.backup_spending - judge.income_after,
+        "typical_gap": profile["typical_spending"] - profile["typical_income"],
+        # Hints for the app's input boxes and charts
+        "bills_increase_amount": shock.bills_increase_pct * H + shock.bills_increase_amount,
+        "bills_judges_card_amount": PRESETS["bills_up_15"].bills_increase_pct * H,
+        "lean_vs_typical_pct": 1 - lean / typ if typ > 0 and lean < typ else None,
+        "balance_kept_by_plan": kept,
+        "balance_kept_per_month": kept / horizon,
+    }
 
 
 # ── One call for everything ──────────────────────────────────────────────────

@@ -27,8 +27,10 @@ def _app_uses_test_repo(repo):
 
 def _plan(account_id, shock, repo):
     result = engine.run(account_id, shock, repo, horizon=HORIZON_MONTHS)
-    look_back = build_look_back(result, history.recent_months(repo, account_id))
-    return result, look_back, build_next_12_months(result, look_back)
+    profile, months = repo.get_profile(account_id), history.recent_months(repo, account_id)
+    figures = engine.plan_figures(profile, shock, months, horizon=HORIZON_MONTHS)
+    look_back = build_look_back(result, months, engine.look_back(profile, months), figures)
+    return result, look_back, build_next_12_months(result, look_back, figures)
 
 
 @pytest.mark.parametrize("shock", APP_PRESETS + [
@@ -185,3 +187,17 @@ def test_check_engine_light_in_the_api(repo):
         expected = engine.stress_runway(repo.get_profile(account_id), "no_shock").months
         assert ce["stress_runway_months"] == expected                  # always the NO-shock stress runway
         assert ce["zone"] == check_engine.light(expected, repo)["zone"]
+
+
+def test_api_pensioner_job_loss_says_ei_does_not_apply():
+    """Review focus 1: the API response itself (not just the engine) tells the advisor EI/layoff doesn't apply."""
+    body = client.get(f"/api/plan/{SHOWCASE['Pensioner']}", params={"preset": "job_loss_ei55"}).json()
+    notes = " ".join(body["notes"]).lower()
+    assert "pension" in notes and "job-loss" in notes and "may not apply" in notes
+
+
+def test_api_returns_hints(repo):
+    for account_id in SHOWCASE.values():
+        hints = client.get(f"/api/plan/{account_id}", params={"preset": "bills_up_15"}).json()["hints"]
+        H = repo.get_profile(account_id)["typical_household_bills"]
+        assert hints["bills_increase_amount"] == pytest.approx(0.15 * H, abs=0.01)

@@ -5,13 +5,12 @@
 2. Next 12 months: what to do month by month, with balance checkpoints from the engine's simulation
    (no cuts vs. the backup plan's cuts).
 
-No new financial math lives here: runways, plans and balance paths come from `engine.run()`, the
-monthly history is the mart's own columns. This module only sums/averages those 6 months and writes
-the steps in plain language.
+No financial math lives here. Runways, plans and balance paths come from `engine.run()`; the
+look-back numbers from `engine.look_back()`; the plan's dollar figures from `engine.plan_figures()`.
+This module only picks, rounds for display and words them.
 """
 from __future__ import annotations
 
-from statistics import mean
 from typing import Any
 
 SPENDING_CATEGORIES = {
@@ -36,34 +35,31 @@ def _item(title: str, detail: str, tag: str = "info") -> dict[str, str]:
 
 
 # ── 1. Look back ─────────────────────────────────────────────────────────────
-def build_look_back(result: dict[str, Any], months: list[dict[str, Any]]) -> dict[str, Any]:
-    """Six-month table, summary numbers and lessons for this shock."""
+def build_look_back(result: dict[str, Any], months: list[dict[str, Any]], lb: dict[str, Any],
+                    figures: dict[str, Any]) -> dict[str, Any]:
+    """Six-month table, summary numbers and lessons for this shock.
+
+    lb = engine.look_back(profile, months); figures = engine.plan_figures(profile, shock, months).
+    """
     p, plan, judge = result["profile"], result["plan"], result["judge_runway"]
     if not months:
         return {"months": [], "stats": {}, "lessons": [_item("No recent history", "This account has no monthly data.")]}
 
-    n = len(months)
-    avg_in = mean(m["money_in"] for m in months)
-    avg_out = mean(m["money_out"] for m in months)
-    total_net = sum(m["net_cash_flow"] for m in months)
-    deficit_months = sum(m["net_cash_flow"] < 0 for m in months)
-    lean_months = sum(m["is_lean_month"] for m in months)
-    overdraft_days = sum(m["days_below_zero"] for m in months)
-    avg_fixed = mean(m["fixed_costs"] for m in months)
-    avg_disc = mean(m["discretionary_spending"] for m in months)
-    bal_start, bal_end = months[0]["avg_daily_balance"], months[-1]["avg_daily_balance"]
-    cat_avg = {label: mean(m[col] for m in months) for col, label in SPENDING_CATEGORIES.items()}
-    top_cat, top_avg = max(cat_avg.items(), key=lambda kv: kv[1])
-    lowest_in = min(months, key=lambda m: m["money_in"])
+    n = lb["months"]
+    avg_in, avg_out, total_net = lb["avg_money_in"], lb["avg_money_out"], lb["total_net"]
+    deficit_months, lean_months, overdraft_days = lb["deficit_months"], lb["lean_months"], lb["overdraft_days"]
+    avg_fixed, avg_disc = lb["avg_fixed_costs"], lb["avg_discretionary"]
+    bal_start, bal_end = lb["balance_start"], lb["balance_end"]
+    top_cat, top_avg = SPENDING_CATEGORIES[lb["top_category"]], lb["top_category_avg"]
 
     lessons: list[dict[str, str]] = []
-    period = f"{months[0]['month']} to {months[-1]['month']}"
+    period = f"{lb['first_month']} to {lb['last_month']}"
 
     if n < 6:
         lessons.append(_item(f"Only {n} recent months", "The lessons below rest on less than half a year of data."))
 
     # Cash flow
-    saved = f"saved {_money(total_net)}" if total_net >= 0 else f"drew {_money(-total_net)} from savings"
+    saved = f"saved {_money(total_net)}" if total_net >= 0 else f"drew {_money(abs(total_net))} from savings"
     if deficit_months == 0:
         lessons.append(_item("More came in than went out, every month",
                              f"Over {period} the account {saved}. That habit is the base the plan builds on.", "good"))
@@ -73,12 +69,12 @@ def build_look_back(result: dict[str, Any], months: list[dict[str, Any]]) -> dic
                              "warn" if total_net < 0 else "info"))
 
     # Balance trend
-    if bal_start > 0 and bal_end < 0.8 * bal_start:
-        lessons.append(_item(f"Savings shrank {1 - bal_end / bal_start:.0%}",
+    if lb["balance_trend"] == "shrank":
+        lessons.append(_item(f"Savings shrank {lb['balance_shrank_pct']:.0%}",
                              f"Average balance fell from {_money(bal_start)} to {_money(bal_end)}. "
                              "The shock would start from an already falling cushion.", "warn"))
-    elif bal_start > 0 and bal_end > 1.1 * bal_start:
-        lessons.append(_item(f"Savings grew {bal_end / bal_start - 1:.0%}",
+    elif lb["balance_trend"] == "grew":
+        lessons.append(_item(f"Savings grew {lb['balance_grew_pct']:.0%}",
                              f"Average balance rose from {_money(bal_start)} to {_money(bal_end)}.", "good"))
 
     # Fixed costs against the shocked income
@@ -89,33 +85,33 @@ def build_look_back(result: dict[str, Any], months: list[dict[str, Any]]) -> dic
                                  f"Fixed costs averaged {_money(avg_fixed)}/month; under this shock the whole amount "
                                  "comes out of savings.", "urgent"))
         else:
-            share = avg_fixed / income_after
+            share = figures["fixed_share_of_income_after"]
             lessons.append(_item(f"On reduced income, fixed costs would take {_pct(share)} of it",
                                  f"Fixed costs (bills, insurance, loan) averaged {_money(avg_fixed)}/month against "
                                  f"{_money(income_after)} coming in after the shock.",
                                  "urgent" if share >= 1 else "warn" if share >= 0.6 else "info"))
-    elif avg_in > 0:
-        lessons.append(_item(f"Fixed costs take {_pct(avg_fixed / avg_in)} of income",
+    elif lb["fixed_share_of_income"] is not None:
+        lessons.append(_item(f"Fixed costs take {_pct(lb['fixed_share_of_income'])} of income",
                              f"Fixed costs averaged {_money(avg_fixed)}/month against {_money(avg_in)} coming in."))
 
     # Biggest lever
     if top_avg > 0:
         cut = plan["backup_discretionary_cut_pct"]
-        share_out = top_avg / avg_out if avg_out > 0 else None
+        share_out = lb["top_category_share_of_spending"]
         lessons.append(_item(f"{top_cat} are the biggest lever",
                              f"{top_cat} averaged {_money(top_avg)}/month"
                              f"{f' ({_pct(share_out)} of spending)' if share_out else ''}. That's where the backup "
                              f"plan's {_pct(cut)} cut of discretionary spending should start.", "info"))
 
     D = p["typical_discretionary_spending"]
-    if D > 0 and avg_disc > 1.25 * D:
-        lessons.append(_item(f"Discretionary spending ran {avg_disc / D - 1:.0%} above usual",
+    if lb["discretionary_above_typical_pct"] is not None:
+        lessons.append(_item(f"Discretionary spending ran {lb['discretionary_above_typical_pct']:.0%} above usual",
                              f"{_money(avg_disc)}/month recently versus a typical {_money(D)}. Bringing it back to "
                              "normal is a cut that costs nothing new.", "warn"))
 
     if lean_months:
         lessons.append(_item(f"{lean_months} lean month{'s' if lean_months > 1 else ''} already",
-                             f"The lowest month brought only {_money(lowest_in['money_in'])} ({lowest_in['month']}). "
+                             f"The lowest month brought only {_money(lb['lowest_income'])} ({lb['lowest_income_month']}). "
                              "Income is irregular, so plan from the lean month, not the typical one.", "warn"))
 
     if overdraft_days:
@@ -144,8 +140,11 @@ def build_look_back(result: dict[str, Any], months: list[dict[str, Any]]) -> dic
 
 
 # ── 2. Next 12 months ────────────────────────────────────────────────────────
-def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any]) -> dict[str, Any]:
-    """Four phases of actions over the year after the shock, with balance checkpoints."""
+def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any], figures: dict[str, Any]) -> dict[str, Any]:
+    """Four phases of actions over the year after the shock, with balance checkpoints.
+
+    figures = engine.plan_figures(profile, shock, months).
+    """
     p, plan, shock = result["profile"], result["plan"], result["shock"]
     judge, stress = result["judge_runway"], result["stress_runway"]
     D, F, H = p["typical_discretionary_spending"], p["typical_fixed_costs"], p["typical_household_bills"]
@@ -182,7 +181,7 @@ def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any]) -> d
     if D > 0:
         start = f" Start with {top_cat.lower()}, the biggest category in the last 6 months." if top_cat else ""
         react.append(_item(f"Cut discretionary spending by {_pct(cut)}",
-                           f"That frees {_money(cut * D)}/month.{start}"))
+                           f"That frees {_money(figures['backup_cut_amount'])}/month.{start}"))
     else:
         react.append(_item("Nothing discretionary to cut",
                            "Almost all spending is fixed (bills, insurance, loan), so the levers are lowering fixed "
@@ -196,7 +195,7 @@ def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any]) -> d
 
     # Months 2–3 · Hold the line
     hold = []
-    monthly_gap = plan["backup_spending"] - judge["income_after"]
+    monthly_gap = figures["backup_monthly_gap"]
     if monthly_gap > 0:
         hold.append(_item(f"Live on {_money(plan['backup_spending'])}/month",
                           f"With {_money(judge['income_after'])} coming in, savings still drop {_money(monthly_gap)}"
@@ -204,7 +203,7 @@ def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any]) -> d
                           "warn"))
     else:
         hold.append(_item(f"Live on {_money(plan['backup_spending'])}/month",
-                          f"With the cuts, income covers spending (surplus {_money(-monthly_gap)}/month).", "good"))
+                          f"With the cuts, income covers spending (surplus {_money(abs(monthly_gap))}/month).", "good"))
     hold.append(_item("Check the balance every week",
                       f"Set a low-balance alert at one month of fixed costs ({_money(F)}) to catch a dip early."))
     need = plan["backup_cut_needed_for_goal_runway_pct"]
@@ -247,7 +246,7 @@ def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any]) -> d
                              "warn"))
     elif status == "not_reachable":
         rebuild.append(_item("Close the everyday gap first",
-                             f"Spending is above income by {_money(p['typical_spending'] - p['typical_income'])}/month "
+                             f"Spending is above income by {_money(figures['typical_gap'])}/month "
                              f"in a typical month; the {target} needs more income or lower fixed costs.", "urgent"))
     else:
         rebuild.append(_item("Top the fund back up", f"Return savings to the {target} the account already had.", "good"))

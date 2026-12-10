@@ -1,0 +1,3516 @@
+{
+ "900001/job_loss_ei55": {
+  "account_id": 900001,
+  "check_engine": {
+   "default_rate": 0.032,
+   "defaults": 11,
+   "from_months": 11.5,
+   "green_default_rate": 0.032,
+   "label": "Green",
+   "loans": 340,
+   "stress_runway_months": null,
+   "test_loans": 680,
+   "to_months": 120.0,
+   "zone": "green"
+  },
+  "judge_runway": {
+   "buffer_left": 35711.65,
+   "gap": 828.79,
+   "income_after": 2285.82,
+   "label": "43.1 months",
+   "method": "judge formula",
+   "months": 43.1,
+   "one_off_cost": 0.0,
+   "spending_after": 3114.61
+  },
+  "judge_runway_no_shock": {
+   "buffer_left": 35711.65,
+   "gap": -1041.43,
+   "income_after": 4156.03,
+   "label": "no shortfall (120+)",
+   "method": "judge formula",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 3114.61
+  },
+  "notes": [],
+  "plan": {
+   "backup_cut_needed_for_goal_runway_pct": 0.0,
+   "backup_discretionary_cut_pct": 0.3,
+   "backup_runway_label": "120 months (capped)",
+   "backup_runway_months": 120.0,
+   "backup_spending": 2521.19,
+   "backup_steps": [
+    "Cut discretionary spending (cash, card, other transfers) by 30%: $593/month.",
+    "Keep household bills, insurance and loan payments current - missed fixed payments cost the most.",
+    "Apply for EI in the first week: it pays about 55% of usual earnings, up to a weekly maximum."
+   ],
+   "backup_summary": "If the shock hits (income at 55% of typical): keep bills, insurance and loan payments (~$1,115/month), cut discretionary spending by 30% ($593/month). Runway goes from 43.1 months to 120 months (capped). Reaching 6 months of runway: already at least 6 months without cuts.",
+   "goal_discretionary_cut_pct": null,
+   "goal_status": "goal_met",
+   "goal_summary": "Goal already met: the $35,712 buffer covers 11.5 months of spending (target 3 months for steady income). Keep it there.",
+   "monthly_saving": null,
+   "months_to_goal": null,
+   "target_buffer": 9343.83,
+   "target_buffer_months": 3
+  },
+  "profile": {
+   "account_id": 900001,
+   "balance_vs_12m_peak": 1.0,
+   "best_card_type": "gold",
+   "branch_region": "central",
+   "buffer": 35711.65,
+   "buffer_months_of_spending": 11.466,
+   "cash_income_share": 0.05,
+   "days_overdrawn_last_6_months": 0,
+   "ever_overdrawn": false,
+   "first_month": "2021-01",
+   "has_card": true,
+   "has_loan": false,
+   "has_loan_in_debt": false,
+   "has_negative_buffer": false,
+   "has_overdraft_history": false,
+   "has_short_history": false,
+   "has_zero_income": false,
+   "income_volatility_cv": 0.04,
+   "is_balance_sliding": false,
+   "is_pensioner": false,
+   "is_stale_account": false,
+   "is_volatile_income": false,
+   "last_month": "2025-12",
+   "lean_month_income_p25": 4105.78,
+   "lean_month_share": 0.0,
+   "loan_end_date": null,
+   "loan_monthly_payment": null,
+   "loan_status": null,
+   "months_of_history": 60,
+   "owner_age_years": 44,
+   "owner_gender": "F",
+   "pension_income_share": 0.0,
+   "running_loan_payment": 0.0,
+   "total_days_overdrawn": 0,
+   "typical_discretionary_spending": 1978.06,
+   "typical_fixed_costs": 1115.32,
+   "typical_household_bills": 1055.32,
+   "typical_income": 4156.03,
+   "typical_monthly_surplus": 1041.43,
+   "typical_spending": 3114.61
+  },
+  "resilience_plan": {
+   "look_back": {
+    "lessons": [
+     {
+      "detail": "Over 2025-07 to 2025-12 the account saved $6,770. That habit is the base the plan builds on.",
+      "tag": "good",
+      "title": "More came in than went out, every month"
+     },
+     {
+      "detail": "Average balance rose from $33,136 to $38,745.",
+      "tag": "good",
+      "title": "Savings grew 17%"
+     },
+     {
+      "detail": "Fixed costs (bills, insurance, loan) averaged $1,102/month against $2,286 coming in after the shock.",
+      "tag": "info",
+      "title": "On reduced income, fixed costs would take 48% of it"
+     },
+     {
+      "detail": "Other transfers out averaged $894/month (29% of spending). That's where the backup plan's 30% cut of discretionary spending should start.",
+      "tag": "info",
+      "title": "Other transfers out are the biggest lever"
+     }
+    ],
+    "months": [
+     {
+      "avg_balance": 33135.58,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4101.48,
+      "money_out": 3006.52,
+      "month": "2025-07",
+      "net": 1094.96
+     },
+     {
+      "avg_balance": 34087.56,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4165.27,
+      "money_out": 3356.27,
+      "month": "2025-08",
+      "net": 809.01
+     },
+     {
+      "avg_balance": 34978.34,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 3858.39,
+      "money_out": 2885.85,
+      "month": "2025-09",
+      "net": 972.54
+     },
+     {
+      "avg_balance": 35995.06,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4146.8,
+      "money_out": 3085.91,
+      "month": "2025-10",
+      "net": 1060.89
+     },
+     {
+      "avg_balance": 37328.59,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4466.85,
+      "money_out": 2860.68,
+      "month": "2025-11",
+      "net": 1606.17
+     },
+     {
+      "avg_balance": 38744.8,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4457.39,
+      "money_out": 3231.13,
+      "month": "2025-12",
+      "net": 1226.25
+     }
+    ],
+    "stats": {
+     "avg_discretionary": 1963.79,
+     "avg_fixed_costs": 1102.27,
+     "avg_money_in": 4199.36,
+     "avg_money_out": 3071.06,
+     "deficit_months": 0,
+     "lean_months": 0,
+     "months": 6,
+     "overdraft_days": 0,
+     "period": "2025-07 to 2025-12",
+     "top_category": "Other transfers out",
+     "top_category_avg": 893.52,
+     "total_net": 6769.82
+    }
+   },
+   "next_12_months": {
+    "phases": [
+     {
+      "steps": [
+       {
+        "detail": "It pays about 55% of usual earnings, up to a weekly maximum. Every week of delay is paid from savings.",
+        "tag": "urgent",
+        "title": "Apply for EI in the first week"
+       },
+       {
+        "detail": "That frees $593/month. Start with other transfers out, the biggest category in the last 6 months.",
+        "tag": "info",
+        "title": "Cut discretionary spending by 30%"
+       },
+       {
+        "detail": "Bills, insurance and loan payments come first: missed fixed payments cost the most.",
+        "tag": "info",
+        "title": "Keep fixed payments current"
+       }
+      ],
+      "title": "React",
+      "when": "Month 1"
+     },
+     {
+      "checkpoint": {
+       "month": 3,
+       "with_plan": 35005.53,
+       "without_cuts": 33225.28
+      },
+      "steps": [
+       {
+        "detail": "With $2,286 coming in, savings still drop $235/month. Runway with the cuts: 120 months (capped).",
+        "tag": "warn",
+        "title": "Live on $2,521/month"
+       },
+       {
+        "detail": "Set a low-balance alert at one month of fixed costs ($1,115) to catch a dip early.",
+        "tag": "info",
+        "title": "Check the balance every week"
+       },
+       {
+        "detail": "If income dips to a lean month, runway is 41.7 months instead of 43.1 months.",
+        "tag": "warn",
+        "title": "Watch for a lean month"
+       }
+      ],
+      "title": "Hold the line",
+      "when": "Months 2\u20133"
+     },
+     {
+      "checkpoint": {
+       "month": 6,
+       "with_plan": 34299.41,
+       "without_cuts": 30738.91
+      },
+      "steps": [
+       {
+        "detail": "Review household bills ($1,055/month), insurance and the loan term. A lower fixed base makes every month of the shock cheaper.",
+        "tag": "warn",
+        "title": "Still on reduced income? Lower the fixed base"
+       },
+       {
+        "detail": "Part-time work, benefits, or selling unused items.",
+        "tag": "info",
+        "title": "Add income where possible"
+       }
+      ],
+      "title": "Adjust",
+      "when": "Months 4\u20136"
+     },
+     {
+      "checkpoint": {
+       "month": 12,
+       "with_plan": 32887.16,
+       "without_cuts": 25766.17
+      },
+      "steps": [
+       {
+        "detail": "Return savings to the 3-month emergency fund ($9,344) the account already had.",
+        "tag": "good",
+        "title": "Top the fund back up"
+       },
+       {
+        "detail": "Check the runway grew. If not, revisit the cuts and fixed costs.",
+        "tag": "info",
+        "title": "Re-run the shock test at month 12"
+       }
+      ],
+      "title": "Rebuild",
+      "when": "Months 7\u201312"
+     }
+    ],
+    "runway_with_plan": "120 months (capped)",
+    "runway_without_cuts": "43.1 months"
+   }
+  },
+  "shock": {
+   "bills_increase_amount": 0.0,
+   "bills_increase_pct": 0.0,
+   "description": "income at 55% of typical",
+   "duration_months": null,
+   "income_after_months": 0.0,
+   "income_factor": 0.55,
+   "one_off_cost": 0.0,
+   "one_off_months_of_spending": 0.0
+  },
+  "simulation": {
+   "horizon_months": 12,
+   "months_until_zero_baseline": null,
+   "months_until_zero_shocked": null,
+   "months_until_zero_with_plan": null,
+   "rows": [
+    {
+     "balance": 35711.65,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "baseline",
+     "spending": 0.0
+    },
+    {
+     "balance": 36753.08,
+     "income": 4156.03,
+     "month": 1,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 37794.51,
+     "income": 4156.03,
+     "month": 2,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 38835.93,
+     "income": 4156.03,
+     "month": 3,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 39877.36,
+     "income": 4156.03,
+     "month": 4,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 40918.78,
+     "income": 4156.03,
+     "month": 5,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 41960.21,
+     "income": 4156.03,
+     "month": 6,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 43001.63,
+     "income": 4156.03,
+     "month": 7,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 44043.06,
+     "income": 4156.03,
+     "month": 8,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 45084.48,
+     "income": 4156.03,
+     "month": 9,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 46125.91,
+     "income": 4156.03,
+     "month": 10,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 47167.33,
+     "income": 4156.03,
+     "month": 11,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 48208.76,
+     "income": 4156.03,
+     "month": 12,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 35711.65,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "shocked",
+     "spending": 0.0
+    },
+    {
+     "balance": 34882.86,
+     "income": 2285.82,
+     "month": 1,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 34054.07,
+     "income": 2285.82,
+     "month": 2,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 33225.28,
+     "income": 2285.82,
+     "month": 3,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 32396.49,
+     "income": 2285.82,
+     "month": 4,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 31567.7,
+     "income": 2285.82,
+     "month": 5,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 30738.91,
+     "income": 2285.82,
+     "month": 6,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 29910.12,
+     "income": 2285.82,
+     "month": 7,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 29081.33,
+     "income": 2285.82,
+     "month": 8,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 28252.54,
+     "income": 2285.82,
+     "month": 9,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 27423.75,
+     "income": 2285.82,
+     "month": 10,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 26594.96,
+     "income": 2285.82,
+     "month": 11,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 25766.17,
+     "income": 2285.82,
+     "month": 12,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 35711.65,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "with_plan",
+     "spending": 0.0
+    },
+    {
+     "balance": 35476.28,
+     "income": 2285.82,
+     "month": 1,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 35240.91,
+     "income": 2285.82,
+     "month": 2,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 35005.53,
+     "income": 2285.82,
+     "month": 3,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 34770.16,
+     "income": 2285.82,
+     "month": 4,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 34534.78,
+     "income": 2285.82,
+     "month": 5,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 34299.41,
+     "income": 2285.82,
+     "month": 6,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 34064.04,
+     "income": 2285.82,
+     "month": 7,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 33828.66,
+     "income": 2285.82,
+     "month": 8,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 33593.29,
+     "income": 2285.82,
+     "month": 9,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 33357.91,
+     "income": 2285.82,
+     "month": 10,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 33122.54,
+     "income": 2285.82,
+     "month": 11,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 32887.16,
+     "income": 2285.82,
+     "month": 12,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    }
+   ]
+  },
+  "stress_runway": {
+   "buffer_left": 35711.65,
+   "gap": 856.43,
+   "income_after": 2258.18,
+   "label": "41.7 months",
+   "method": "stress-adjusted (lean-month income)",
+   "months": 41.7,
+   "one_off_cost": 0.0,
+   "spending_after": 3114.61
+  }
+ },
+ "900001/no_shock": {
+  "account_id": 900001,
+  "check_engine": {
+   "default_rate": 0.032,
+   "defaults": 11,
+   "from_months": 11.5,
+   "green_default_rate": 0.032,
+   "label": "Green",
+   "loans": 340,
+   "stress_runway_months": null,
+   "test_loans": 680,
+   "to_months": 120.0,
+   "zone": "green"
+  },
+  "judge_runway": {
+   "buffer_left": 35711.65,
+   "gap": -1041.43,
+   "income_after": 4156.03,
+   "label": "no shortfall (120+)",
+   "method": "judge formula",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 3114.61
+  },
+  "judge_runway_no_shock": {
+   "buffer_left": 35711.65,
+   "gap": -1041.43,
+   "income_after": 4156.03,
+   "label": "no shortfall (120+)",
+   "method": "judge formula",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 3114.61
+  },
+  "notes": [],
+  "plan": {
+   "backup_cut_needed_for_goal_runway_pct": 0.0,
+   "backup_discretionary_cut_pct": 0.3,
+   "backup_runway_label": "no shortfall (120+)",
+   "backup_runway_months": null,
+   "backup_spending": 2521.19,
+   "backup_steps": [
+    "Cut discretionary spending (cash, card, other transfers) by 30%: $593/month.",
+    "Keep household bills, insurance and loan payments current - missed fixed payments cost the most."
+   ],
+   "backup_summary": "If the shock hits (no shock): keep bills, insurance and loan payments (~$1,115/month), cut discretionary spending by 30% ($593/month). Runway goes from no shortfall (120+) to no shortfall (120+). Reaching 6 months of runway: already at least 6 months without cuts.",
+   "goal_discretionary_cut_pct": null,
+   "goal_status": "goal_met",
+   "goal_summary": "Goal already met: the $35,712 buffer covers 11.5 months of spending (target 3 months for steady income). Keep it there.",
+   "monthly_saving": null,
+   "months_to_goal": null,
+   "target_buffer": 9343.83,
+   "target_buffer_months": 3
+  },
+  "profile": {
+   "account_id": 900001,
+   "balance_vs_12m_peak": 1.0,
+   "best_card_type": "gold",
+   "branch_region": "central",
+   "buffer": 35711.65,
+   "buffer_months_of_spending": 11.466,
+   "cash_income_share": 0.05,
+   "days_overdrawn_last_6_months": 0,
+   "ever_overdrawn": false,
+   "first_month": "2021-01",
+   "has_card": true,
+   "has_loan": false,
+   "has_loan_in_debt": false,
+   "has_negative_buffer": false,
+   "has_overdraft_history": false,
+   "has_short_history": false,
+   "has_zero_income": false,
+   "income_volatility_cv": 0.04,
+   "is_balance_sliding": false,
+   "is_pensioner": false,
+   "is_stale_account": false,
+   "is_volatile_income": false,
+   "last_month": "2025-12",
+   "lean_month_income_p25": 4105.78,
+   "lean_month_share": 0.0,
+   "loan_end_date": null,
+   "loan_monthly_payment": null,
+   "loan_status": null,
+   "months_of_history": 60,
+   "owner_age_years": 44,
+   "owner_gender": "F",
+   "pension_income_share": 0.0,
+   "running_loan_payment": 0.0,
+   "total_days_overdrawn": 0,
+   "typical_discretionary_spending": 1978.06,
+   "typical_fixed_costs": 1115.32,
+   "typical_household_bills": 1055.32,
+   "typical_income": 4156.03,
+   "typical_monthly_surplus": 1041.43,
+   "typical_spending": 3114.61
+  },
+  "resilience_plan": {
+   "look_back": {
+    "lessons": [
+     {
+      "detail": "Over 2025-07 to 2025-12 the account saved $6,770. That habit is the base the plan builds on.",
+      "tag": "good",
+      "title": "More came in than went out, every month"
+     },
+     {
+      "detail": "Average balance rose from $33,136 to $38,745.",
+      "tag": "good",
+      "title": "Savings grew 17%"
+     },
+     {
+      "detail": "Fixed costs averaged $1,102/month against $4,199 coming in.",
+      "tag": "info",
+      "title": "Fixed costs take 26% of income"
+     },
+     {
+      "detail": "Other transfers out averaged $894/month (29% of spending). That's where the backup plan's 30% cut of discretionary spending should start.",
+      "tag": "info",
+      "title": "Other transfers out are the biggest lever"
+     }
+    ],
+    "months": [
+     {
+      "avg_balance": 33135.58,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4101.48,
+      "money_out": 3006.52,
+      "month": "2025-07",
+      "net": 1094.96
+     },
+     {
+      "avg_balance": 34087.56,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4165.27,
+      "money_out": 3356.27,
+      "month": "2025-08",
+      "net": 809.01
+     },
+     {
+      "avg_balance": 34978.34,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 3858.39,
+      "money_out": 2885.85,
+      "month": "2025-09",
+      "net": 972.54
+     },
+     {
+      "avg_balance": 35995.06,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4146.8,
+      "money_out": 3085.91,
+      "month": "2025-10",
+      "net": 1060.89
+     },
+     {
+      "avg_balance": 37328.59,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4466.85,
+      "money_out": 2860.68,
+      "month": "2025-11",
+      "net": 1606.17
+     },
+     {
+      "avg_balance": 38744.8,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 4457.39,
+      "money_out": 3231.13,
+      "month": "2025-12",
+      "net": 1226.25
+     }
+    ],
+    "stats": {
+     "avg_discretionary": 1963.79,
+     "avg_fixed_costs": 1102.27,
+     "avg_money_in": 4199.36,
+     "avg_money_out": 3071.06,
+     "deficit_months": 0,
+     "lean_months": 0,
+     "months": 6,
+     "overdraft_days": 0,
+     "period": "2025-07 to 2025-12",
+     "top_category": "Other transfers out",
+     "top_category_avg": 893.52,
+     "total_net": 6769.82
+    }
+   },
+   "next_12_months": {
+    "phases": [
+     {
+      "steps": [
+       {
+        "detail": "That frees $593/month. Start with other transfers out, the biggest category in the last 6 months.",
+        "tag": "info",
+        "title": "Cut discretionary spending by 30%"
+       },
+       {
+        "detail": "Bills, insurance and loan payments come first: missed fixed payments cost the most.",
+        "tag": "info",
+        "title": "Keep fixed payments current"
+       }
+      ],
+      "title": "React",
+      "when": "Month 1"
+     },
+     {
+      "checkpoint": {
+       "month": 3,
+       "with_plan": 40616.18,
+       "without_cuts": 38835.93
+      },
+      "steps": [
+       {
+        "detail": "With the cuts, income covers spending (surplus $1,635/month).",
+        "tag": "good",
+        "title": "Live on $2,521/month"
+       },
+       {
+        "detail": "Set a low-balance alert at one month of fixed costs ($1,115) to catch a dip early.",
+        "tag": "info",
+        "title": "Check the balance every week"
+       }
+      ],
+      "title": "Hold the line",
+      "when": "Months 2\u20133"
+     },
+     {
+      "checkpoint": {
+       "month": 6,
+       "with_plan": 45520.7,
+       "without_cuts": 41960.21
+      },
+      "steps": [
+       {
+        "detail": "Fold the higher costs into the monthly plan and keep the cuts that worked.",
+        "tag": "info",
+        "title": "Absorb the shock into the budget"
+       }
+      ],
+      "title": "Adjust",
+      "when": "Months 4\u20136"
+     },
+     {
+      "checkpoint": {
+       "month": 12,
+       "with_plan": 55329.75,
+       "without_cuts": 48208.76
+      },
+      "steps": [
+       {
+        "detail": "Return savings to the 3-month emergency fund ($9,344) the account already had.",
+        "tag": "good",
+        "title": "Top the fund back up"
+       },
+       {
+        "detail": "Check the runway grew. If not, revisit the cuts and fixed costs.",
+        "tag": "info",
+        "title": "Re-run the shock test at month 12"
+       }
+      ],
+      "title": "Rebuild",
+      "when": "Months 7\u201312"
+     }
+    ],
+    "runway_with_plan": "no shortfall (120+)",
+    "runway_without_cuts": "no shortfall (120+)"
+   }
+  },
+  "shock": {
+   "bills_increase_amount": 0.0,
+   "bills_increase_pct": 0.0,
+   "description": "no shock",
+   "duration_months": null,
+   "income_after_months": 0.0,
+   "income_factor": 1.0,
+   "one_off_cost": 0.0,
+   "one_off_months_of_spending": 0.0
+  },
+  "simulation": {
+   "horizon_months": 12,
+   "months_until_zero_baseline": null,
+   "months_until_zero_shocked": null,
+   "months_until_zero_with_plan": null,
+   "rows": [
+    {
+     "balance": 35711.65,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "baseline",
+     "spending": 0.0
+    },
+    {
+     "balance": 36753.08,
+     "income": 4156.03,
+     "month": 1,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 37794.51,
+     "income": 4156.03,
+     "month": 2,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 38835.93,
+     "income": 4156.03,
+     "month": 3,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 39877.36,
+     "income": 4156.03,
+     "month": 4,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 40918.78,
+     "income": 4156.03,
+     "month": 5,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 41960.21,
+     "income": 4156.03,
+     "month": 6,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 43001.63,
+     "income": 4156.03,
+     "month": 7,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 44043.06,
+     "income": 4156.03,
+     "month": 8,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 45084.48,
+     "income": 4156.03,
+     "month": 9,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 46125.91,
+     "income": 4156.03,
+     "month": 10,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 47167.33,
+     "income": 4156.03,
+     "month": 11,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 48208.76,
+     "income": 4156.03,
+     "month": 12,
+     "scenario": "baseline",
+     "spending": 3114.61
+    },
+    {
+     "balance": 35711.65,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "shocked",
+     "spending": 0.0
+    },
+    {
+     "balance": 36753.08,
+     "income": 4156.03,
+     "month": 1,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 37794.51,
+     "income": 4156.03,
+     "month": 2,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 38835.93,
+     "income": 4156.03,
+     "month": 3,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 39877.36,
+     "income": 4156.03,
+     "month": 4,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 40918.78,
+     "income": 4156.03,
+     "month": 5,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 41960.21,
+     "income": 4156.03,
+     "month": 6,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 43001.63,
+     "income": 4156.03,
+     "month": 7,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 44043.06,
+     "income": 4156.03,
+     "month": 8,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 45084.48,
+     "income": 4156.03,
+     "month": 9,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 46125.91,
+     "income": 4156.03,
+     "month": 10,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 47167.33,
+     "income": 4156.03,
+     "month": 11,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 48208.76,
+     "income": 4156.03,
+     "month": 12,
+     "scenario": "shocked",
+     "spending": 3114.61
+    },
+    {
+     "balance": 35711.65,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "with_plan",
+     "spending": 0.0
+    },
+    {
+     "balance": 37346.5,
+     "income": 4156.03,
+     "month": 1,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 38981.34,
+     "income": 4156.03,
+     "month": 2,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 40616.18,
+     "income": 4156.03,
+     "month": 3,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 42251.02,
+     "income": 4156.03,
+     "month": 4,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 43885.86,
+     "income": 4156.03,
+     "month": 5,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 45520.7,
+     "income": 4156.03,
+     "month": 6,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 47155.55,
+     "income": 4156.03,
+     "month": 7,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 48790.39,
+     "income": 4156.03,
+     "month": 8,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 50425.23,
+     "income": 4156.03,
+     "month": 9,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 52060.07,
+     "income": 4156.03,
+     "month": 10,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 53694.91,
+     "income": 4156.03,
+     "month": 11,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    },
+    {
+     "balance": 55329.75,
+     "income": 4156.03,
+     "month": 12,
+     "scenario": "with_plan",
+     "spending": 2521.19
+    }
+   ]
+  },
+  "stress_runway": {
+   "buffer_left": 35711.65,
+   "gap": -991.17,
+   "income_after": 4105.78,
+   "label": "no shortfall (120+)",
+   "method": "stress-adjusted (lean-month income)",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 3114.61
+  }
+ },
+ "900002/job_loss_ei55": {
+  "account_id": 900002,
+  "check_engine": {
+   "default_rate": 0.032,
+   "defaults": 11,
+   "from_months": 11.5,
+   "green_default_rate": 0.032,
+   "label": "Green",
+   "loans": 340,
+   "stress_runway_months": null,
+   "test_loans": 680,
+   "to_months": 120.0,
+   "zone": "green"
+  },
+  "judge_runway": {
+   "buffer_left": 12362.97,
+   "gap": 683.87,
+   "income_after": 1015.34,
+   "label": "18.1 months",
+   "method": "judge formula",
+   "months": 18.1,
+   "one_off_cost": 0.0,
+   "spending_after": 1699.21
+  },
+  "judge_runway_no_shock": {
+   "buffer_left": 12362.97,
+   "gap": -146.86,
+   "income_after": 1846.07,
+   "label": "no shortfall (120+)",
+   "method": "judge formula",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 1699.21
+  },
+  "notes": [
+   "Pensioner: 97% of income is pension (owner age 73). A job-loss / EI shock may not apply - try a bills or repair shock instead."
+  ],
+  "plan": {
+   "backup_cut_needed_for_goal_runway_pct": 0.0,
+   "backup_discretionary_cut_pct": 0.3,
+   "backup_runway_label": "28.2 months",
+   "backup_runway_months": 28.2,
+   "backup_spending": 1453.02,
+   "backup_steps": [
+    "Cut discretionary spending (cash, card, other transfers) by 30%: $246/month.",
+    "Keep household bills, insurance and loan payments current - missed fixed payments cost the most."
+   ],
+   "backup_summary": "If the shock hits (income at 55% of typical): keep bills, insurance and loan payments (~$874/month), cut discretionary spending by 30% ($246/month). Runway goes from 18.1 months to 28.2 months. Reaching 6 months of runway: already at least 6 months without cuts.",
+   "goal_discretionary_cut_pct": null,
+   "goal_status": "goal_met",
+   "goal_summary": "Goal already met: the $12,363 buffer covers 7.3 months of spending (target 3 months for steady income). Keep it there.",
+   "monthly_saving": null,
+   "months_to_goal": null,
+   "target_buffer": 5097.63,
+   "target_buffer_months": 3
+  },
+  "profile": {
+   "account_id": 900002,
+   "balance_vs_12m_peak": 1.0,
+   "best_card_type": null,
+   "branch_region": "east",
+   "buffer": 12362.97,
+   "buffer_months_of_spending": 7.276,
+   "cash_income_share": 0.02,
+   "days_overdrawn_last_6_months": 0,
+   "ever_overdrawn": false,
+   "first_month": "2021-01",
+   "has_card": false,
+   "has_loan": false,
+   "has_loan_in_debt": false,
+   "has_negative_buffer": false,
+   "has_overdraft_history": false,
+   "has_short_history": false,
+   "has_zero_income": false,
+   "income_volatility_cv": 0.01,
+   "is_balance_sliding": false,
+   "is_pensioner": true,
+   "is_stale_account": false,
+   "is_volatile_income": false,
+   "last_month": "2025-12",
+   "lean_month_income_p25": 1837.64,
+   "lean_month_share": 0.0,
+   "loan_end_date": null,
+   "loan_monthly_payment": null,
+   "loan_status": null,
+   "months_of_history": 60,
+   "owner_age_years": 73,
+   "owner_gender": "M",
+   "pension_income_share": 0.97,
+   "running_loan_payment": 0.0,
+   "total_days_overdrawn": 0,
+   "typical_discretionary_spending": 820.63,
+   "typical_fixed_costs": 873.88,
+   "typical_household_bills": 828.88,
+   "typical_income": 1846.07,
+   "typical_monthly_surplus": 146.86,
+   "typical_spending": 1699.21
+  },
+  "resilience_plan": {
+   "look_back": {
+    "lessons": [
+     {
+      "detail": "Over 2025-07 to 2025-12 the account saved $854. A shock makes every one of those months worse.",
+      "tag": "info",
+      "title": "Spent more than came in, in 1 of 6 months"
+     },
+     {
+      "detail": "Fixed costs averaged $859/month against $1,848 coming in.",
+      "tag": "info",
+      "title": "Fixed costs take 46% of income"
+     },
+     {
+      "detail": "Other transfers out averaged $406/month (24% of spending). That's where the backup plan's 30% cut of discretionary spending should start.",
+      "tag": "info",
+      "title": "Other transfers out are the biggest lever"
+     },
+     {
+      "detail": "97% of income is pension, so a job loss mostly doesn't apply. Bills and repairs are the real risks.",
+      "tag": "good",
+      "title": "Pension income is steady"
+     }
+    ],
+    "months": [
+     {
+      "avg_balance": 12045.2,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1852.35,
+      "money_out": 1719.18,
+      "month": "2025-07",
+      "net": 133.16
+     },
+     {
+      "avg_balance": 12184.08,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1853.48,
+      "money_out": 1708.87,
+      "month": "2025-08",
+      "net": 144.61
+     },
+     {
+      "avg_balance": 12213.88,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1831.3,
+      "money_out": 1916.32,
+      "month": "2025-09",
+      "net": -85.02
+     },
+     {
+      "avg_balance": 12372.6,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1819.69,
+      "money_out": 1417.21,
+      "month": "2025-10",
+      "net": 402.48
+     },
+     {
+      "avg_balance": 12616.43,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1865.57,
+      "money_out": 1780.39,
+      "month": "2025-11",
+      "net": 85.18
+     },
+     {
+      "avg_balance": 12745.64,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1863.36,
+      "money_out": 1690.14,
+      "month": "2025-12",
+      "net": 173.23
+     }
+    ],
+    "stats": {
+     "avg_discretionary": 841.74,
+     "avg_fixed_costs": 858.61,
+     "avg_money_in": 1847.62,
+     "avg_money_out": 1705.35,
+     "deficit_months": 1,
+     "lean_months": 0,
+     "months": 6,
+     "overdraft_days": 0,
+     "period": "2025-07 to 2025-12",
+     "top_category": "Other transfers out",
+     "top_category_avg": 405.72,
+     "total_net": 853.64
+    }
+   },
+   "next_12_months": {
+    "phases": [
+     {
+      "steps": [
+       {
+        "detail": "Most income is pension, so the job-loss part mostly doesn't apply.",
+        "tag": "good",
+        "title": "Pension continues"
+       },
+       {
+        "detail": "That frees $246/month. Start with other transfers out, the biggest category in the last 6 months.",
+        "tag": "info",
+        "title": "Cut discretionary spending by 30%"
+       },
+       {
+        "detail": "Bills, insurance and loan payments come first: missed fixed payments cost the most.",
+        "tag": "info",
+        "title": "Keep fixed payments current"
+       }
+      ],
+      "title": "React",
+      "when": "Month 1"
+     },
+     {
+      "checkpoint": {
+       "month": 3,
+       "with_plan": 11049.92,
+       "without_cuts": 10311.36
+      },
+      "steps": [
+       {
+        "detail": "With $1,015 coming in, savings still drop $438/month. Runway with the cuts: 28.2 months.",
+        "tag": "warn",
+        "title": "Live on $1,453/month"
+       },
+       {
+        "detail": "Set a low-balance alert at one month of fixed costs ($874) to catch a dip early.",
+        "tag": "info",
+        "title": "Check the balance every week"
+       },
+       {
+        "detail": "If income dips to a lean month, runway is 18.0 months instead of 18.1 months.",
+        "tag": "warn",
+        "title": "Watch for a lean month"
+       }
+      ],
+      "title": "Hold the line",
+      "when": "Months 2\u20133"
+     },
+     {
+      "checkpoint": {
+       "month": 6,
+       "with_plan": 9736.88,
+       "without_cuts": 8259.74
+      },
+      "steps": [
+       {
+        "detail": "Review household bills ($829/month), insurance and the loan term. A lower fixed base makes every month of the shock cheaper.",
+        "tag": "warn",
+        "title": "Still on reduced income? Lower the fixed base"
+       },
+       {
+        "detail": "Part-time work, benefits, or selling unused items.",
+        "tag": "info",
+        "title": "Add income where possible"
+       }
+      ],
+      "title": "Adjust",
+      "when": "Months 4\u20136"
+     },
+     {
+      "checkpoint": {
+       "month": 12,
+       "with_plan": 7110.78,
+       "without_cuts": 4156.51
+      },
+      "steps": [
+       {
+        "detail": "Return savings to the 3-month emergency fund ($5,098) the account already had.",
+        "tag": "good",
+        "title": "Top the fund back up"
+       },
+       {
+        "detail": "Check the runway grew. If not, revisit the cuts and fixed costs.",
+        "tag": "info",
+        "title": "Re-run the shock test at month 12"
+       }
+      ],
+      "title": "Rebuild",
+      "when": "Months 7\u201312"
+     }
+    ],
+    "runway_with_plan": "28.2 months",
+    "runway_without_cuts": "18.1 months"
+   }
+  },
+  "shock": {
+   "bills_increase_amount": 0.0,
+   "bills_increase_pct": 0.0,
+   "description": "income at 55% of typical",
+   "duration_months": null,
+   "income_after_months": 0.0,
+   "income_factor": 0.55,
+   "one_off_cost": 0.0,
+   "one_off_months_of_spending": 0.0
+  },
+  "simulation": {
+   "horizon_months": 12,
+   "months_until_zero_baseline": null,
+   "months_until_zero_shocked": null,
+   "months_until_zero_with_plan": null,
+   "rows": [
+    {
+     "balance": 12362.97,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "baseline",
+     "spending": 0.0
+    },
+    {
+     "balance": 12509.83,
+     "income": 1846.07,
+     "month": 1,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12656.69,
+     "income": 1846.07,
+     "month": 2,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12803.55,
+     "income": 1846.07,
+     "month": 3,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12950.41,
+     "income": 1846.07,
+     "month": 4,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13097.27,
+     "income": 1846.07,
+     "month": 5,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13244.13,
+     "income": 1846.07,
+     "month": 6,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13390.99,
+     "income": 1846.07,
+     "month": 7,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13537.85,
+     "income": 1846.07,
+     "month": 8,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13684.71,
+     "income": 1846.07,
+     "month": 9,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13831.57,
+     "income": 1846.07,
+     "month": 10,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13978.43,
+     "income": 1846.07,
+     "month": 11,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 14125.29,
+     "income": 1846.07,
+     "month": 12,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12362.97,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "shocked",
+     "spending": 0.0
+    },
+    {
+     "balance": 11679.1,
+     "income": 1015.34,
+     "month": 1,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 10995.23,
+     "income": 1015.34,
+     "month": 2,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 10311.36,
+     "income": 1015.34,
+     "month": 3,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 9627.49,
+     "income": 1015.34,
+     "month": 4,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 8943.61,
+     "income": 1015.34,
+     "month": 5,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 8259.74,
+     "income": 1015.34,
+     "month": 6,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 7575.87,
+     "income": 1015.34,
+     "month": 7,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 6892.0,
+     "income": 1015.34,
+     "month": 8,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 6208.13,
+     "income": 1015.34,
+     "month": 9,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 5524.26,
+     "income": 1015.34,
+     "month": 10,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 4840.39,
+     "income": 1015.34,
+     "month": 11,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 4156.51,
+     "income": 1015.34,
+     "month": 12,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12362.97,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "with_plan",
+     "spending": 0.0
+    },
+    {
+     "balance": 11925.29,
+     "income": 1015.34,
+     "month": 1,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 11487.61,
+     "income": 1015.34,
+     "month": 2,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 11049.92,
+     "income": 1015.34,
+     "month": 3,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 10612.24,
+     "income": 1015.34,
+     "month": 4,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 10174.56,
+     "income": 1015.34,
+     "month": 5,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 9736.88,
+     "income": 1015.34,
+     "month": 6,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 9299.19,
+     "income": 1015.34,
+     "month": 7,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 8861.51,
+     "income": 1015.34,
+     "month": 8,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 8423.83,
+     "income": 1015.34,
+     "month": 9,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 7986.15,
+     "income": 1015.34,
+     "month": 10,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 7548.46,
+     "income": 1015.34,
+     "month": 11,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 7110.78,
+     "income": 1015.34,
+     "month": 12,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    }
+   ]
+  },
+  "stress_runway": {
+   "buffer_left": 12362.97,
+   "gap": 688.51,
+   "income_after": 1010.7,
+   "label": "18.0 months",
+   "method": "stress-adjusted (lean-month income)",
+   "months": 18.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1699.21
+  }
+ },
+ "900002/no_shock": {
+  "account_id": 900002,
+  "check_engine": {
+   "default_rate": 0.032,
+   "defaults": 11,
+   "from_months": 11.5,
+   "green_default_rate": 0.032,
+   "label": "Green",
+   "loans": 340,
+   "stress_runway_months": null,
+   "test_loans": 680,
+   "to_months": 120.0,
+   "zone": "green"
+  },
+  "judge_runway": {
+   "buffer_left": 12362.97,
+   "gap": -146.86,
+   "income_after": 1846.07,
+   "label": "no shortfall (120+)",
+   "method": "judge formula",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 1699.21
+  },
+  "judge_runway_no_shock": {
+   "buffer_left": 12362.97,
+   "gap": -146.86,
+   "income_after": 1846.07,
+   "label": "no shortfall (120+)",
+   "method": "judge formula",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 1699.21
+  },
+  "notes": [
+   "Pensioner: 97% of income is pension (owner age 73)."
+  ],
+  "plan": {
+   "backup_cut_needed_for_goal_runway_pct": 0.0,
+   "backup_discretionary_cut_pct": 0.3,
+   "backup_runway_label": "no shortfall (120+)",
+   "backup_runway_months": null,
+   "backup_spending": 1453.02,
+   "backup_steps": [
+    "Cut discretionary spending (cash, card, other transfers) by 30%: $246/month.",
+    "Keep household bills, insurance and loan payments current - missed fixed payments cost the most."
+   ],
+   "backup_summary": "If the shock hits (no shock): keep bills, insurance and loan payments (~$874/month), cut discretionary spending by 30% ($246/month). Runway goes from no shortfall (120+) to no shortfall (120+). Reaching 6 months of runway: already at least 6 months without cuts.",
+   "goal_discretionary_cut_pct": null,
+   "goal_status": "goal_met",
+   "goal_summary": "Goal already met: the $12,363 buffer covers 7.3 months of spending (target 3 months for steady income). Keep it there.",
+   "monthly_saving": null,
+   "months_to_goal": null,
+   "target_buffer": 5097.63,
+   "target_buffer_months": 3
+  },
+  "profile": {
+   "account_id": 900002,
+   "balance_vs_12m_peak": 1.0,
+   "best_card_type": null,
+   "branch_region": "east",
+   "buffer": 12362.97,
+   "buffer_months_of_spending": 7.276,
+   "cash_income_share": 0.02,
+   "days_overdrawn_last_6_months": 0,
+   "ever_overdrawn": false,
+   "first_month": "2021-01",
+   "has_card": false,
+   "has_loan": false,
+   "has_loan_in_debt": false,
+   "has_negative_buffer": false,
+   "has_overdraft_history": false,
+   "has_short_history": false,
+   "has_zero_income": false,
+   "income_volatility_cv": 0.01,
+   "is_balance_sliding": false,
+   "is_pensioner": true,
+   "is_stale_account": false,
+   "is_volatile_income": false,
+   "last_month": "2025-12",
+   "lean_month_income_p25": 1837.64,
+   "lean_month_share": 0.0,
+   "loan_end_date": null,
+   "loan_monthly_payment": null,
+   "loan_status": null,
+   "months_of_history": 60,
+   "owner_age_years": 73,
+   "owner_gender": "M",
+   "pension_income_share": 0.97,
+   "running_loan_payment": 0.0,
+   "total_days_overdrawn": 0,
+   "typical_discretionary_spending": 820.63,
+   "typical_fixed_costs": 873.88,
+   "typical_household_bills": 828.88,
+   "typical_income": 1846.07,
+   "typical_monthly_surplus": 146.86,
+   "typical_spending": 1699.21
+  },
+  "resilience_plan": {
+   "look_back": {
+    "lessons": [
+     {
+      "detail": "Over 2025-07 to 2025-12 the account saved $854. A shock makes every one of those months worse.",
+      "tag": "info",
+      "title": "Spent more than came in, in 1 of 6 months"
+     },
+     {
+      "detail": "Fixed costs averaged $859/month against $1,848 coming in.",
+      "tag": "info",
+      "title": "Fixed costs take 46% of income"
+     },
+     {
+      "detail": "Other transfers out averaged $406/month (24% of spending). That's where the backup plan's 30% cut of discretionary spending should start.",
+      "tag": "info",
+      "title": "Other transfers out are the biggest lever"
+     },
+     {
+      "detail": "97% of income is pension, so a job loss mostly doesn't apply. Bills and repairs are the real risks.",
+      "tag": "good",
+      "title": "Pension income is steady"
+     }
+    ],
+    "months": [
+     {
+      "avg_balance": 12045.2,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1852.35,
+      "money_out": 1719.18,
+      "month": "2025-07",
+      "net": 133.16
+     },
+     {
+      "avg_balance": 12184.08,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1853.48,
+      "money_out": 1708.87,
+      "month": "2025-08",
+      "net": 144.61
+     },
+     {
+      "avg_balance": 12213.88,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1831.3,
+      "money_out": 1916.32,
+      "month": "2025-09",
+      "net": -85.02
+     },
+     {
+      "avg_balance": 12372.6,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1819.69,
+      "money_out": 1417.21,
+      "month": "2025-10",
+      "net": 402.48
+     },
+     {
+      "avg_balance": 12616.43,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1865.57,
+      "money_out": 1780.39,
+      "month": "2025-11",
+      "net": 85.18
+     },
+     {
+      "avg_balance": 12745.64,
+      "days_below_zero": 0,
+      "is_lean_month": false,
+      "money_in": 1863.36,
+      "money_out": 1690.14,
+      "month": "2025-12",
+      "net": 173.23
+     }
+    ],
+    "stats": {
+     "avg_discretionary": 841.74,
+     "avg_fixed_costs": 858.61,
+     "avg_money_in": 1847.62,
+     "avg_money_out": 1705.35,
+     "deficit_months": 1,
+     "lean_months": 0,
+     "months": 6,
+     "overdraft_days": 0,
+     "period": "2025-07 to 2025-12",
+     "top_category": "Other transfers out",
+     "top_category_avg": 405.72,
+     "total_net": 853.64
+    }
+   },
+   "next_12_months": {
+    "phases": [
+     {
+      "steps": [
+       {
+        "detail": "That frees $246/month. Start with other transfers out, the biggest category in the last 6 months.",
+        "tag": "info",
+        "title": "Cut discretionary spending by 30%"
+       },
+       {
+        "detail": "Bills, insurance and loan payments come first: missed fixed payments cost the most.",
+        "tag": "info",
+        "title": "Keep fixed payments current"
+       }
+      ],
+      "title": "React",
+      "when": "Month 1"
+     },
+     {
+      "checkpoint": {
+       "month": 3,
+       "with_plan": 13542.12,
+       "without_cuts": 12803.55
+      },
+      "steps": [
+       {
+        "detail": "With the cuts, income covers spending (surplus $393/month).",
+        "tag": "good",
+        "title": "Live on $1,453/month"
+       },
+       {
+        "detail": "Set a low-balance alert at one month of fixed costs ($874) to catch a dip early.",
+        "tag": "info",
+        "title": "Check the balance every week"
+       }
+      ],
+      "title": "Hold the line",
+      "when": "Months 2\u20133"
+     },
+     {
+      "checkpoint": {
+       "month": 6,
+       "with_plan": 14721.27,
+       "without_cuts": 13244.13
+      },
+      "steps": [
+       {
+        "detail": "Fold the higher costs into the monthly plan and keep the cuts that worked.",
+        "tag": "info",
+        "title": "Absorb the shock into the budget"
+       }
+      ],
+      "title": "Adjust",
+      "when": "Months 4\u20136"
+     },
+     {
+      "checkpoint": {
+       "month": 12,
+       "with_plan": 17079.56,
+       "without_cuts": 14125.29
+      },
+      "steps": [
+       {
+        "detail": "Return savings to the 3-month emergency fund ($5,098) the account already had.",
+        "tag": "good",
+        "title": "Top the fund back up"
+       },
+       {
+        "detail": "Check the runway grew. If not, revisit the cuts and fixed costs.",
+        "tag": "info",
+        "title": "Re-run the shock test at month 12"
+       }
+      ],
+      "title": "Rebuild",
+      "when": "Months 7\u201312"
+     }
+    ],
+    "runway_with_plan": "no shortfall (120+)",
+    "runway_without_cuts": "no shortfall (120+)"
+   }
+  },
+  "shock": {
+   "bills_increase_amount": 0.0,
+   "bills_increase_pct": 0.0,
+   "description": "no shock",
+   "duration_months": null,
+   "income_after_months": 0.0,
+   "income_factor": 1.0,
+   "one_off_cost": 0.0,
+   "one_off_months_of_spending": 0.0
+  },
+  "simulation": {
+   "horizon_months": 12,
+   "months_until_zero_baseline": null,
+   "months_until_zero_shocked": null,
+   "months_until_zero_with_plan": null,
+   "rows": [
+    {
+     "balance": 12362.97,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "baseline",
+     "spending": 0.0
+    },
+    {
+     "balance": 12509.83,
+     "income": 1846.07,
+     "month": 1,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12656.69,
+     "income": 1846.07,
+     "month": 2,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12803.55,
+     "income": 1846.07,
+     "month": 3,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12950.41,
+     "income": 1846.07,
+     "month": 4,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13097.27,
+     "income": 1846.07,
+     "month": 5,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13244.13,
+     "income": 1846.07,
+     "month": 6,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13390.99,
+     "income": 1846.07,
+     "month": 7,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13537.85,
+     "income": 1846.07,
+     "month": 8,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13684.71,
+     "income": 1846.07,
+     "month": 9,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13831.57,
+     "income": 1846.07,
+     "month": 10,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13978.43,
+     "income": 1846.07,
+     "month": 11,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 14125.29,
+     "income": 1846.07,
+     "month": 12,
+     "scenario": "baseline",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12362.97,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "shocked",
+     "spending": 0.0
+    },
+    {
+     "balance": 12509.83,
+     "income": 1846.07,
+     "month": 1,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12656.69,
+     "income": 1846.07,
+     "month": 2,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12803.55,
+     "income": 1846.07,
+     "month": 3,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12950.41,
+     "income": 1846.07,
+     "month": 4,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13097.27,
+     "income": 1846.07,
+     "month": 5,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13244.13,
+     "income": 1846.07,
+     "month": 6,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13390.99,
+     "income": 1846.07,
+     "month": 7,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13537.85,
+     "income": 1846.07,
+     "month": 8,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13684.71,
+     "income": 1846.07,
+     "month": 9,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13831.57,
+     "income": 1846.07,
+     "month": 10,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 13978.43,
+     "income": 1846.07,
+     "month": 11,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 14125.29,
+     "income": 1846.07,
+     "month": 12,
+     "scenario": "shocked",
+     "spending": 1699.21
+    },
+    {
+     "balance": 12362.97,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "with_plan",
+     "spending": 0.0
+    },
+    {
+     "balance": 12756.02,
+     "income": 1846.07,
+     "month": 1,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 13149.07,
+     "income": 1846.07,
+     "month": 2,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 13542.12,
+     "income": 1846.07,
+     "month": 3,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 13935.17,
+     "income": 1846.07,
+     "month": 4,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 14328.22,
+     "income": 1846.07,
+     "month": 5,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 14721.27,
+     "income": 1846.07,
+     "month": 6,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 15114.31,
+     "income": 1846.07,
+     "month": 7,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 15507.36,
+     "income": 1846.07,
+     "month": 8,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 15900.41,
+     "income": 1846.07,
+     "month": 9,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 16293.46,
+     "income": 1846.07,
+     "month": 10,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 16686.51,
+     "income": 1846.07,
+     "month": 11,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    },
+    {
+     "balance": 17079.56,
+     "income": 1846.07,
+     "month": 12,
+     "scenario": "with_plan",
+     "spending": 1453.02
+    }
+   ]
+  },
+  "stress_runway": {
+   "buffer_left": 12362.97,
+   "gap": -138.43,
+   "income_after": 1837.64,
+   "label": "no shortfall (120+)",
+   "method": "stress-adjusted (lean-month income)",
+   "months": null,
+   "one_off_cost": 0.0,
+   "spending_after": 1699.21
+  }
+ },
+ "900003/job_loss_ei55": {
+  "account_id": 900003,
+  "check_engine": {
+   "default_rate": 0.241,
+   "defaults": 41,
+   "from_months": 0.0,
+   "green_default_rate": 0.032,
+   "label": "Red",
+   "loans": 170,
+   "stress_runway_months": 0.0,
+   "test_loans": 680,
+   "to_months": 4.2,
+   "zone": "red"
+  },
+  "judge_runway": {
+   "buffer_left": -1743.37,
+   "gap": 947.95,
+   "income_after": 741.01,
+   "label": "0 months - buffer already gone",
+   "method": "judge formula",
+   "months": 0.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1688.96
+  },
+  "judge_runway_no_shock": {
+   "buffer_left": -1743.37,
+   "gap": 341.66,
+   "income_after": 1347.3,
+   "label": "0 months - buffer already gone",
+   "method": "judge formula",
+   "months": 0.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1688.96
+  },
+  "notes": [
+   "Buffer is $-1,743 (at or below zero): runway is 0 under any shock. Step 1 is getting out of overdraft.",
+   "Volatile income (variation 0.57): a lean month brings only $1,206 vs a typical $1,347. The stress runway shows that case.",
+   "Has gone below zero before (224 days in total). Red flag: all 27 loan customers who were overdrawn before getting their loan went on to default.",
+   "Loan status D: the loan is running and the client is already in debt.",
+   "Loan payment of $260/month ends on 2027-06-30; after that this money is freed up."
+  ],
+  "plan": {
+   "backup_cut_needed_for_goal_runway_pct": null,
+   "backup_discretionary_cut_pct": 0.3,
+   "backup_runway_label": "0 months - buffer already gone",
+   "backup_runway_months": 0.0,
+   "backup_spending": 1458.32,
+   "backup_steps": [
+    "Cut discretionary spending (cash, card, other transfers) by 30%: $231/month.",
+    "Keep household bills, insurance and loan payments current - missed fixed payments cost the most.",
+    "Apply for EI in the first week: it pays about 55% of usual earnings, up to a weekly maximum.",
+    "Call the bank early about the $260/month loan payment (deferral or a longer term) before any payment is missed."
+   ],
+   "backup_summary": "If the shock hits (income at 55% of typical): keep bills, insurance and loan payments (~$894/month), cut discretionary spending by 30% ($231/month). Runway goes from 0 months - buffer already gone to 0 months - buffer already gone. Reaching 6 months of runway: not reachable by cuts alone - the buffer is already gone.",
+   "goal_discretionary_cut_pct": null,
+   "goal_status": "not_reachable",
+   "goal_summary": "Spending is above income and cutting discretionary spending alone cannot build a 6-month fund in 12 months. First step: close the $342/month gap (income or fixed costs).",
+   "monthly_saving": null,
+   "months_to_goal": null,
+   "target_buffer": 10133.76,
+   "target_buffer_months": 6
+  },
+  "profile": {
+   "account_id": 900003,
+   "balance_vs_12m_peak": null,
+   "best_card_type": "classic",
+   "branch_region": "north",
+   "buffer": -1743.37,
+   "buffer_months_of_spending": -1.032,
+   "cash_income_share": 0.95,
+   "days_overdrawn_last_6_months": 103,
+   "ever_overdrawn": true,
+   "first_month": "2021-01",
+   "has_card": true,
+   "has_loan": true,
+   "has_loan_in_debt": true,
+   "has_negative_buffer": true,
+   "has_overdraft_history": true,
+   "has_short_history": false,
+   "has_zero_income": false,
+   "income_volatility_cv": 0.57,
+   "is_balance_sliding": true,
+   "is_pensioner": false,
+   "is_stale_account": false,
+   "is_volatile_income": true,
+   "last_month": "2025-12",
+   "lean_month_income_p25": 1206.35,
+   "lean_month_share": 0.083,
+   "loan_end_date": "2027-06-30",
+   "loan_monthly_payment": 260.0,
+   "loan_status": "D",
+   "months_of_history": 60,
+   "owner_age_years": 31,
+   "owner_gender": "F",
+   "pension_income_share": 0.0,
+   "running_loan_payment": 260.0,
+   "total_days_overdrawn": 224,
+   "typical_discretionary_spending": 768.81,
+   "typical_fixed_costs": 894.47,
+   "typical_household_bills": 634.47,
+   "typical_income": 1347.3,
+   "typical_monthly_surplus": -341.66,
+   "typical_spending": 1688.96
+  },
+  "resilience_plan": {
+   "look_back": {
+    "lessons": [
+     {
+      "detail": "Over 2025-07 to 2025-12 the account drew $532 from savings. A shock makes every one of those months worse.",
+      "tag": "warn",
+      "title": "Spent more than came in, in 3 of 6 months"
+     },
+     {
+      "detail": "Fixed costs (bills, insurance, loan) averaged $902/month against $741 coming in after the shock.",
+      "tag": "urgent",
+      "title": "On reduced income, fixed costs would take 122% of it"
+     },
+     {
+      "detail": "Cash withdrawals averaged $991/month (56% of spending). That's where the backup plan's 30% cut of discretionary spending should start.",
+      "tag": "info",
+      "title": "Cash withdrawals are the biggest lever"
+     },
+     {
+      "detail": "The strongest warning sign in the data: all 27 loan customers who were overdrawn before their loan went on to default.",
+      "tag": "urgent",
+      "title": "Overdrawn on 103 days"
+     }
+    ],
+    "months": [
+     {
+      "avg_balance": -1835.78,
+      "days_below_zero": 18,
+      "is_lean_month": false,
+      "money_in": 2146.49,
+      "money_out": 1702.72,
+      "month": "2025-07",
+      "net": 443.76
+     },
+     {
+      "avg_balance": -1172.1,
+      "days_below_zero": 12,
+      "is_lean_month": false,
+      "money_in": 2543.43,
+      "money_out": 1659.84,
+      "month": "2025-08",
+      "net": 883.59
+     },
+     {
+      "avg_balance": -1014.64,
+      "days_below_zero": 10,
+      "is_lean_month": false,
+      "money_in": 1376.58,
+      "money_out": 1945.24,
+      "month": "2025-09",
+      "net": -568.66
+     },
+     {
+      "avg_balance": -1547.98,
+      "days_below_zero": 15,
+      "is_lean_month": false,
+      "money_in": 1318.01,
+      "money_out": 1816.04,
+      "month": "2025-10",
+      "net": -498.03
+     },
+     {
+      "avg_balance": -2246.57,
+      "days_below_zero": 22,
+      "is_lean_month": false,
+      "money_in": 901.64,
+      "money_out": 1800.79,
+      "month": "2025-11",
+      "net": -899.15
+     },
+     {
+      "avg_balance": -2643.15,
+      "days_below_zero": 26,
+      "is_lean_month": false,
+      "money_in": 1891.74,
+      "money_out": 1785.75,
+      "month": "2025-12",
+      "net": 105.99
+     }
+    ],
+    "stats": {
+     "avg_discretionary": 858.18,
+     "avg_fixed_costs": 901.88,
+     "avg_money_in": 1696.31,
+     "avg_money_out": 1785.06,
+     "deficit_months": 3,
+     "lean_months": 0,
+     "months": 6,
+     "overdraft_days": 103,
+     "period": "2025-07 to 2025-12",
+     "top_category": "Cash withdrawals",
+     "top_category_avg": 991.19,
+     "total_net": -532.5
+    }
+   },
+   "next_12_months": {
+    "phases": [
+     {
+      "steps": [
+       {
+        "detail": "It pays about 55% of usual earnings, up to a weekly maximum. Every week of delay is paid from savings.",
+        "tag": "urgent",
+        "title": "Apply for EI in the first week"
+       },
+       {
+        "detail": "That frees $231/month. Start with cash withdrawals, the biggest category in the last 6 months.",
+        "tag": "info",
+        "title": "Cut discretionary spending by 30%"
+       },
+       {
+        "detail": "Ask about deferral or a longer term for the $260/month payment before any payment is missed.",
+        "tag": "urgent",
+        "title": "Call the bank about the loan"
+       },
+       {
+        "detail": "Bills, insurance and loan payments come first: missed fixed payments cost the most.",
+        "tag": "info",
+        "title": "Keep fixed payments current"
+       }
+      ],
+      "title": "React",
+      "when": "Month 1"
+     },
+     {
+      "checkpoint": {
+       "month": 3,
+       "with_plan": -3895.28,
+       "without_cuts": -4587.21
+      },
+      "steps": [
+       {
+        "detail": "With $741 coming in, savings still drop $717/month. Runway with the cuts: 0 months - buffer already gone.",
+        "tag": "warn",
+        "title": "Live on $1,458/month"
+       },
+       {
+        "detail": "Set a low-balance alert at one month of fixed costs ($894) to catch a dip early.",
+        "tag": "info",
+        "title": "Check the balance every week"
+       }
+      ],
+      "title": "Hold the line",
+      "when": "Months 2\u20133"
+     },
+     {
+      "checkpoint": {
+       "month": 6,
+       "with_plan": -6047.2,
+       "without_cuts": -7431.06
+      },
+      "steps": [
+       {
+        "detail": "Review household bills ($634/month), insurance and the loan term. A lower fixed base makes every month of the shock cheaper.",
+        "tag": "warn",
+        "title": "Still on reduced income? Lower the fixed base"
+       },
+       {
+        "detail": "Part-time work, benefits, or selling unused items.",
+        "tag": "info",
+        "title": "Add income where possible"
+       }
+      ],
+      "title": "Adjust",
+      "when": "Months 4\u20136"
+     },
+     {
+      "checkpoint": {
+       "month": 12,
+       "with_plan": -10351.03,
+       "without_cuts": -13118.74
+      },
+      "steps": [
+       {
+        "detail": "Spending is above income by $342/month in a typical month; the 6-month emergency fund ($10,134) needs more income or lower fixed costs.",
+        "tag": "urgent",
+        "title": "Close the everyday gap first"
+       },
+       {
+        "detail": "Check the runway grew. If not, revisit the cuts and fixed costs.",
+        "tag": "info",
+        "title": "Re-run the shock test at month 12"
+       }
+      ],
+      "title": "Rebuild",
+      "when": "Months 7\u201312"
+     }
+    ],
+    "runway_with_plan": "0 months - buffer already gone",
+    "runway_without_cuts": "0 months - buffer already gone"
+   }
+  },
+  "shock": {
+   "bills_increase_amount": 0.0,
+   "bills_increase_pct": 0.0,
+   "description": "income at 55% of typical",
+   "duration_months": null,
+   "income_after_months": 0.0,
+   "income_factor": 0.55,
+   "one_off_cost": 0.0,
+   "one_off_months_of_spending": 0.0
+  },
+  "simulation": {
+   "horizon_months": 12,
+   "months_until_zero_baseline": 0,
+   "months_until_zero_shocked": 0,
+   "months_until_zero_with_plan": 0,
+   "rows": [
+    {
+     "balance": -1743.37,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "baseline",
+     "spending": 0.0
+    },
+    {
+     "balance": -2085.03,
+     "income": 1347.3,
+     "month": 1,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -2426.7,
+     "income": 1347.3,
+     "month": 2,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -2768.36,
+     "income": 1347.3,
+     "month": 3,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3110.03,
+     "income": 1347.3,
+     "month": 4,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3451.69,
+     "income": 1347.3,
+     "month": 5,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3793.36,
+     "income": 1347.3,
+     "month": 6,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4135.02,
+     "income": 1347.3,
+     "month": 7,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4476.69,
+     "income": 1347.3,
+     "month": 8,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4818.35,
+     "income": 1347.3,
+     "month": 9,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5160.02,
+     "income": 1347.3,
+     "month": 10,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5501.68,
+     "income": 1347.3,
+     "month": 11,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5843.35,
+     "income": 1347.3,
+     "month": 12,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -1743.37,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "shocked",
+     "spending": 0.0
+    },
+    {
+     "balance": -2691.32,
+     "income": 741.01,
+     "month": 1,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3639.27,
+     "income": 741.01,
+     "month": 2,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4587.21,
+     "income": 741.01,
+     "month": 3,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5535.16,
+     "income": 741.01,
+     "month": 4,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -6483.11,
+     "income": 741.01,
+     "month": 5,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -7431.06,
+     "income": 741.01,
+     "month": 6,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -8379.0,
+     "income": 741.01,
+     "month": 7,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -9326.95,
+     "income": 741.01,
+     "month": 8,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -10274.9,
+     "income": 741.01,
+     "month": 9,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -11222.85,
+     "income": 741.01,
+     "month": 10,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -12170.8,
+     "income": 741.01,
+     "month": 11,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -13118.74,
+     "income": 741.01,
+     "month": 12,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -1743.37,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "with_plan",
+     "spending": 0.0
+    },
+    {
+     "balance": -2460.67,
+     "income": 741.01,
+     "month": 1,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -3177.98,
+     "income": 741.01,
+     "month": 2,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -3895.28,
+     "income": 741.01,
+     "month": 3,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -4612.59,
+     "income": 741.01,
+     "month": 4,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -5329.89,
+     "income": 741.01,
+     "month": 5,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -6047.2,
+     "income": 741.01,
+     "month": 6,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -6764.5,
+     "income": 741.01,
+     "month": 7,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -7481.81,
+     "income": 741.01,
+     "month": 8,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -8199.11,
+     "income": 741.01,
+     "month": 9,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -8916.42,
+     "income": 741.01,
+     "month": 10,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -9633.72,
+     "income": 741.01,
+     "month": 11,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -10351.03,
+     "income": 741.01,
+     "month": 12,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    }
+   ]
+  },
+  "stress_runway": {
+   "buffer_left": -1743.37,
+   "gap": 1025.47,
+   "income_after": 663.49,
+   "label": "0 months - buffer already gone",
+   "method": "stress-adjusted (lean-month income)",
+   "months": 0.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1688.96
+  }
+ },
+ "900003/no_shock": {
+  "account_id": 900003,
+  "check_engine": {
+   "default_rate": 0.241,
+   "defaults": 41,
+   "from_months": 0.0,
+   "green_default_rate": 0.032,
+   "label": "Red",
+   "loans": 170,
+   "stress_runway_months": 0.0,
+   "test_loans": 680,
+   "to_months": 4.2,
+   "zone": "red"
+  },
+  "judge_runway": {
+   "buffer_left": -1743.37,
+   "gap": 341.66,
+   "income_after": 1347.3,
+   "label": "0 months - buffer already gone",
+   "method": "judge formula",
+   "months": 0.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1688.96
+  },
+  "judge_runway_no_shock": {
+   "buffer_left": -1743.37,
+   "gap": 341.66,
+   "income_after": 1347.3,
+   "label": "0 months - buffer already gone",
+   "method": "judge formula",
+   "months": 0.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1688.96
+  },
+  "notes": [
+   "Buffer is $-1,743 (at or below zero): runway is 0 under any shock. Step 1 is getting out of overdraft.",
+   "Volatile income (variation 0.57): a lean month brings only $1,206 vs a typical $1,347. The stress runway shows that case.",
+   "Has gone below zero before (224 days in total). Red flag: all 27 loan customers who were overdrawn before getting their loan went on to default.",
+   "Loan status D: the loan is running and the client is already in debt.",
+   "Loan payment of $260/month ends on 2027-06-30; after that this money is freed up."
+  ],
+  "plan": {
+   "backup_cut_needed_for_goal_runway_pct": null,
+   "backup_discretionary_cut_pct": 0.3,
+   "backup_runway_label": "0 months - buffer already gone",
+   "backup_runway_months": 0.0,
+   "backup_spending": 1458.32,
+   "backup_steps": [
+    "Cut discretionary spending (cash, card, other transfers) by 30%: $231/month.",
+    "Keep household bills, insurance and loan payments current - missed fixed payments cost the most.",
+    "Call the bank early about the $260/month loan payment (deferral or a longer term) before any payment is missed."
+   ],
+   "backup_summary": "If the shock hits (no shock): keep bills, insurance and loan payments (~$894/month), cut discretionary spending by 30% ($231/month). Runway goes from 0 months - buffer already gone to 0 months - buffer already gone. Reaching 6 months of runway: not reachable by cuts alone - the buffer is already gone.",
+   "goal_discretionary_cut_pct": null,
+   "goal_status": "not_reachable",
+   "goal_summary": "Spending is above income and cutting discretionary spending alone cannot build a 6-month fund in 12 months. First step: close the $342/month gap (income or fixed costs).",
+   "monthly_saving": null,
+   "months_to_goal": null,
+   "target_buffer": 10133.76,
+   "target_buffer_months": 6
+  },
+  "profile": {
+   "account_id": 900003,
+   "balance_vs_12m_peak": null,
+   "best_card_type": "classic",
+   "branch_region": "north",
+   "buffer": -1743.37,
+   "buffer_months_of_spending": -1.032,
+   "cash_income_share": 0.95,
+   "days_overdrawn_last_6_months": 103,
+   "ever_overdrawn": true,
+   "first_month": "2021-01",
+   "has_card": true,
+   "has_loan": true,
+   "has_loan_in_debt": true,
+   "has_negative_buffer": true,
+   "has_overdraft_history": true,
+   "has_short_history": false,
+   "has_zero_income": false,
+   "income_volatility_cv": 0.57,
+   "is_balance_sliding": true,
+   "is_pensioner": false,
+   "is_stale_account": false,
+   "is_volatile_income": true,
+   "last_month": "2025-12",
+   "lean_month_income_p25": 1206.35,
+   "lean_month_share": 0.083,
+   "loan_end_date": "2027-06-30",
+   "loan_monthly_payment": 260.0,
+   "loan_status": "D",
+   "months_of_history": 60,
+   "owner_age_years": 31,
+   "owner_gender": "F",
+   "pension_income_share": 0.0,
+   "running_loan_payment": 260.0,
+   "total_days_overdrawn": 224,
+   "typical_discretionary_spending": 768.81,
+   "typical_fixed_costs": 894.47,
+   "typical_household_bills": 634.47,
+   "typical_income": 1347.3,
+   "typical_monthly_surplus": -341.66,
+   "typical_spending": 1688.96
+  },
+  "resilience_plan": {
+   "look_back": {
+    "lessons": [
+     {
+      "detail": "Over 2025-07 to 2025-12 the account drew $532 from savings. A shock makes every one of those months worse.",
+      "tag": "warn",
+      "title": "Spent more than came in, in 3 of 6 months"
+     },
+     {
+      "detail": "Fixed costs averaged $902/month against $1,696 coming in.",
+      "tag": "info",
+      "title": "Fixed costs take 53% of income"
+     },
+     {
+      "detail": "Cash withdrawals averaged $991/month (56% of spending). That's where the backup plan's 30% cut of discretionary spending should start.",
+      "tag": "info",
+      "title": "Cash withdrawals are the biggest lever"
+     },
+     {
+      "detail": "The strongest warning sign in the data: all 27 loan customers who were overdrawn before their loan went on to default.",
+      "tag": "urgent",
+      "title": "Overdrawn on 103 days"
+     }
+    ],
+    "months": [
+     {
+      "avg_balance": -1835.78,
+      "days_below_zero": 18,
+      "is_lean_month": false,
+      "money_in": 2146.49,
+      "money_out": 1702.72,
+      "month": "2025-07",
+      "net": 443.76
+     },
+     {
+      "avg_balance": -1172.1,
+      "days_below_zero": 12,
+      "is_lean_month": false,
+      "money_in": 2543.43,
+      "money_out": 1659.84,
+      "month": "2025-08",
+      "net": 883.59
+     },
+     {
+      "avg_balance": -1014.64,
+      "days_below_zero": 10,
+      "is_lean_month": false,
+      "money_in": 1376.58,
+      "money_out": 1945.24,
+      "month": "2025-09",
+      "net": -568.66
+     },
+     {
+      "avg_balance": -1547.98,
+      "days_below_zero": 15,
+      "is_lean_month": false,
+      "money_in": 1318.01,
+      "money_out": 1816.04,
+      "month": "2025-10",
+      "net": -498.03
+     },
+     {
+      "avg_balance": -2246.57,
+      "days_below_zero": 22,
+      "is_lean_month": false,
+      "money_in": 901.64,
+      "money_out": 1800.79,
+      "month": "2025-11",
+      "net": -899.15
+     },
+     {
+      "avg_balance": -2643.15,
+      "days_below_zero": 26,
+      "is_lean_month": false,
+      "money_in": 1891.74,
+      "money_out": 1785.75,
+      "month": "2025-12",
+      "net": 105.99
+     }
+    ],
+    "stats": {
+     "avg_discretionary": 858.18,
+     "avg_fixed_costs": 901.88,
+     "avg_money_in": 1696.31,
+     "avg_money_out": 1785.06,
+     "deficit_months": 3,
+     "lean_months": 0,
+     "months": 6,
+     "overdraft_days": 103,
+     "period": "2025-07 to 2025-12",
+     "top_category": "Cash withdrawals",
+     "top_category_avg": 991.19,
+     "total_net": -532.5
+    }
+   },
+   "next_12_months": {
+    "phases": [
+     {
+      "steps": [
+       {
+        "detail": "That frees $231/month. Start with cash withdrawals, the biggest category in the last 6 months.",
+        "tag": "info",
+        "title": "Cut discretionary spending by 30%"
+       },
+       {
+        "detail": "Ask about deferral or a longer term for the $260/month payment before any payment is missed.",
+        "tag": "urgent",
+        "title": "Call the bank about the loan"
+       },
+       {
+        "detail": "Bills, insurance and loan payments come first: missed fixed payments cost the most.",
+        "tag": "info",
+        "title": "Keep fixed payments current"
+       }
+      ],
+      "title": "React",
+      "when": "Month 1"
+     },
+     {
+      "checkpoint": {
+       "month": 3,
+       "with_plan": -2076.44,
+       "without_cuts": -2768.36
+      },
+      "steps": [
+       {
+        "detail": "With $1,347 coming in, savings still drop $111/month. Runway with the cuts: 0 months - buffer already gone.",
+        "tag": "warn",
+        "title": "Live on $1,458/month"
+       },
+       {
+        "detail": "Set a low-balance alert at one month of fixed costs ($894) to catch a dip early.",
+        "tag": "info",
+        "title": "Check the balance every week"
+       }
+      ],
+      "title": "Hold the line",
+      "when": "Months 2\u20133"
+     },
+     {
+      "checkpoint": {
+       "month": 6,
+       "with_plan": -2409.5,
+       "without_cuts": -3793.36
+      },
+      "steps": [
+       {
+        "detail": "Fold the higher costs into the monthly plan and keep the cuts that worked.",
+        "tag": "info",
+        "title": "Absorb the shock into the budget"
+       }
+      ],
+      "title": "Adjust",
+      "when": "Months 4\u20136"
+     },
+     {
+      "checkpoint": {
+       "month": 12,
+       "with_plan": -3075.63,
+       "without_cuts": -5843.35
+      },
+      "steps": [
+       {
+        "detail": "Spending is above income by $342/month in a typical month; the 6-month emergency fund ($10,134) needs more income or lower fixed costs.",
+        "tag": "urgent",
+        "title": "Close the everyday gap first"
+       },
+       {
+        "detail": "Check the runway grew. If not, revisit the cuts and fixed costs.",
+        "tag": "info",
+        "title": "Re-run the shock test at month 12"
+       }
+      ],
+      "title": "Rebuild",
+      "when": "Months 7\u201312"
+     }
+    ],
+    "runway_with_plan": "0 months - buffer already gone",
+    "runway_without_cuts": "0 months - buffer already gone"
+   }
+  },
+  "shock": {
+   "bills_increase_amount": 0.0,
+   "bills_increase_pct": 0.0,
+   "description": "no shock",
+   "duration_months": null,
+   "income_after_months": 0.0,
+   "income_factor": 1.0,
+   "one_off_cost": 0.0,
+   "one_off_months_of_spending": 0.0
+  },
+  "simulation": {
+   "horizon_months": 12,
+   "months_until_zero_baseline": 0,
+   "months_until_zero_shocked": 0,
+   "months_until_zero_with_plan": 0,
+   "rows": [
+    {
+     "balance": -1743.37,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "baseline",
+     "spending": 0.0
+    },
+    {
+     "balance": -2085.03,
+     "income": 1347.3,
+     "month": 1,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -2426.7,
+     "income": 1347.3,
+     "month": 2,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -2768.36,
+     "income": 1347.3,
+     "month": 3,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3110.03,
+     "income": 1347.3,
+     "month": 4,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3451.69,
+     "income": 1347.3,
+     "month": 5,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3793.36,
+     "income": 1347.3,
+     "month": 6,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4135.02,
+     "income": 1347.3,
+     "month": 7,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4476.69,
+     "income": 1347.3,
+     "month": 8,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4818.35,
+     "income": 1347.3,
+     "month": 9,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5160.02,
+     "income": 1347.3,
+     "month": 10,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5501.68,
+     "income": 1347.3,
+     "month": 11,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5843.35,
+     "income": 1347.3,
+     "month": 12,
+     "scenario": "baseline",
+     "spending": 1688.96
+    },
+    {
+     "balance": -1743.37,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "shocked",
+     "spending": 0.0
+    },
+    {
+     "balance": -2085.03,
+     "income": 1347.3,
+     "month": 1,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -2426.7,
+     "income": 1347.3,
+     "month": 2,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -2768.36,
+     "income": 1347.3,
+     "month": 3,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3110.03,
+     "income": 1347.3,
+     "month": 4,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3451.69,
+     "income": 1347.3,
+     "month": 5,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -3793.36,
+     "income": 1347.3,
+     "month": 6,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4135.02,
+     "income": 1347.3,
+     "month": 7,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4476.69,
+     "income": 1347.3,
+     "month": 8,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -4818.35,
+     "income": 1347.3,
+     "month": 9,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5160.02,
+     "income": 1347.3,
+     "month": 10,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5501.68,
+     "income": 1347.3,
+     "month": 11,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -5843.35,
+     "income": 1347.3,
+     "month": 12,
+     "scenario": "shocked",
+     "spending": 1688.96
+    },
+    {
+     "balance": -1743.37,
+     "income": 0.0,
+     "month": 0,
+     "scenario": "with_plan",
+     "spending": 0.0
+    },
+    {
+     "balance": -1854.39,
+     "income": 1347.3,
+     "month": 1,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -1965.41,
+     "income": 1347.3,
+     "month": 2,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2076.44,
+     "income": 1347.3,
+     "month": 3,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2187.46,
+     "income": 1347.3,
+     "month": 4,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2298.48,
+     "income": 1347.3,
+     "month": 5,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2409.5,
+     "income": 1347.3,
+     "month": 6,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2520.52,
+     "income": 1347.3,
+     "month": 7,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2631.55,
+     "income": 1347.3,
+     "month": 8,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2742.57,
+     "income": 1347.3,
+     "month": 9,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2853.59,
+     "income": 1347.3,
+     "month": 10,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -2964.61,
+     "income": 1347.3,
+     "month": 11,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    },
+    {
+     "balance": -3075.63,
+     "income": 1347.3,
+     "month": 12,
+     "scenario": "with_plan",
+     "spending": 1458.32
+    }
+   ]
+  },
+  "stress_runway": {
+   "buffer_left": -1743.37,
+   "gap": 482.61,
+   "income_after": 1206.35,
+   "label": "0 months - buffer already gone",
+   "method": "stress-adjusted (lean-month income)",
+   "months": 0.0,
+   "one_off_cost": 0.0,
+   "spending_after": 1688.96
+  }
+ }
+}

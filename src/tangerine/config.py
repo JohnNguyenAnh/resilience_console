@@ -101,6 +101,21 @@ THRESHOLDS: dict[str, tuple[float, str]] = {
         0.10,
         "...plus this share of discretionary spending, capped at the full surplus.",
     ),
+    "look_back_balance_shrink_ratio": (
+        0.80,
+        "Look back: savings 'shrank' when the latest month's average balance is below this fraction of the first "
+        "month's.",
+    ),
+    "look_back_balance_grow_ratio": (
+        1.10,
+        "Look back: savings 'grew' when the latest month's average balance is above this multiple of the first "
+        "month's.",
+    ),
+    "look_back_discretionary_high_ratio": (
+        1.25,
+        "Look back: recent discretionary spending is flagged as 'above usual' above this multiple of the typical "
+        "(median) discretionary spending.",
+    ),
     "goal_plan_deadline_months": (
         12,
         "Goal plan when there is no surplus: the discretionary cut needed to reach the target within this many months.",
