@@ -50,3 +50,4 @@ Thumbs.db
 /dbt/logs/
 /dbt/dbt_packages/
 /dbt/.user.yml
+!/dbt/seeds/*.csv

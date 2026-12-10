@@ -1,0 +1,24 @@
+version: 2
+
+seeds:
+  - name: config_thresholds
+    description: >
+      Every threshold our flags and plans use, generated from src/tangerine/config.py by
+      scripts/export_thresholds_seed.py so SQL and Python agree. Configuration, not data.
+    config:
+      schema: marts
+      # Declared, never inferred from the CSV: whole-number thresholds (18, 6, 12) must stay
+      # double precision like the fractional ones, and an empty cell must load as NULL, not text.
+      column_types:
+        threshold_name: text
+        threshold_value: double precision
+        meaning: text
+    columns:
+      - name: threshold_name
+        description: Name used in config.THRESHOLDS.
+        data_tests: [unique, not_null]
+      - name: threshold_value
+        description: The value.
+        data_tests: [not_null]
+      - name: meaning
+        description: What the threshold controls, in plain English.

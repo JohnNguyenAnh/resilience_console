@@ -1,0 +1,15 @@
+threshold_name,threshold_value,meaning
+volatile_income_cv,0.45,Income is 'volatile' when its coefficient of variation (std / mean of monthly money in) is above this. 0.45 is roughly the top-quartile cut across all accounts.
+pensioner_income_share,0.3,An account is a 'pensioner' when more than this share of all money in came from pensions.
+lean_month_income_ratio,0.55,A 'lean month' is a month whose money in is below this fraction of the account's own typical income (same size as the EI job-loss shock).
+balance_slide_ratio,0.5,Balance is 'sliding' when last month's average balance is below this fraction of the highest monthly average balance in the 12 months before it.
+short_history_months,18.0,History is 'short' when the account has fewer than this many months of data.
+backup_plan_discretionary_cut,0.3,Default share of discretionary spending the backup plan cuts when a shock hits.
+backup_plan_runway_goal_months,6.0,The backup plan reports the discretionary cut needed to reach this many months of runway.
+goal_max_discretionary_cut,0.5,Goal plan: a 12-month emergency-fund goal that needs a bigger cut of discretionary spending than this is 'not realistic in 12 months'; the plan shows the timeline at the backup plan's cut instead.
+savings_share_of_surplus,0.5,Goal plan: save this share of the monthly surplus (money in minus spending)...
+savings_share_of_discretionary,0.1,"...plus this share of discretionary spending, capped at the full surplus."
+look_back_balance_shrink_ratio,0.8,Look back: savings 'shrank' when the latest month's average balance is below this fraction of the first month's.
+look_back_balance_grow_ratio,1.1,Look back: savings 'grew' when the latest month's average balance is above this multiple of the first month's.
+look_back_discretionary_high_ratio,1.25,Look back: recent discretionary spending is flagged as 'above usual' above this multiple of the typical (median) discretionary spending.
+goal_plan_deadline_months,12.0,Goal plan when there is no surplus: the discretionary cut needed to reach the target within this many months.
