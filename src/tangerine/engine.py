@@ -1,11 +1,15 @@
 """The resilience engine: know the customer, take a shock, make a plan.
 
-Pure Python, no UI. Reads ONLY marts.mart_customer_profile, once, into memory, so every call
-after the first is instant. A Streamlit app, a notebook or an AI agent can all call `run()`.
+Pure Python, no UI, no database. It gets data only through a ProfileRepository
+(tangerine.repository) that the caller builds and passes in, so the same engine runs on the DuckDB
+warehouse, on Postgres or on an in-memory fake in tests. An API, a notebook or an AI agent can all call `run()`.
 
+    from tangerine import config
     from tangerine.engine import run, Shock, PRESETS
-    result = run(20111, "job_loss_ei55")                       # a preset twist card
-    result = run(20111, Shock(income_factor=0.55, bills_increase_pct=0.15))
+    from tangerine.repositories.duckdb_repo import DuckDBRepository
+    repo = DuckDBRepository(config.WAREHOUSE_PATH)
+    result = run(20111, "job_loss_ei55", repo)                 # a preset twist card
+    result = run(20111, Shock(income_factor=0.55, bills_increase_pct=0.15), repo)
 
 Judge numbers (exact official definitions; see sql/20_marts/05_mart_customer_profile.sql):
     I typical_income · F typical_fixed_costs · S typical_spending · H typical_household_bills
@@ -15,21 +19,19 @@ Our numbers sit beside them, clearly labelled, and never replace them.
 from __future__ import annotations
 
 import math
-import threading
 from dataclasses import asdict, dataclass, field
-from functools import lru_cache
 from typing import Any
 
 import pandas as pd
 
 from tangerine import config
 
+# UnknownAccount is re-exported so `from tangerine.engine import UnknownAccount` keeps working.
+from tangerine.repository import ProfileRepository, UnknownAccount, account_key
+from tangerine.repository import python_value as _python_value
 
-class UnknownAccount(KeyError):
-    """Raised when an account_id is not in the data."""
-
-    def __str__(self) -> str:  # KeyError would otherwise print the repr
-        return str(self.args[0]) if self.args else "unknown account"
+__all__ = ["PRESETS", "ProfileRepository", "Shock", "UnknownAccount", "as_shock", "context_notes", "judge_runway",
+           "make_plan", "months_until_zero", "run", "runway_formula", "simulate", "stress_runway", "summary_text"]
 
 
 # ── Shocks ───────────────────────────────────────────────────────────────────
@@ -91,69 +93,6 @@ def as_shock(shock: Shock | str | None) -> Shock:
         return PRESETS[shock]
     except KeyError:
         raise ValueError(f"Unknown preset {shock!r}. Choose one of: {', '.join(PRESETS)}") from None
-
-
-# ── Profiles ─────────────────────────────────────────────────────────────────
-def _python_value(v: Any) -> Any:
-    """numpy / pandas scalars -> plain Python; NaN -> None; dates -> ISO text."""
-    if v is None or (isinstance(v, float) and math.isnan(v)):
-        return None
-    if v is pd.NaT:
-        return None
-    if hasattr(v, "isoformat"):
-        return v.date().isoformat() if hasattr(v, "date") and callable(v.date) else v.isoformat()
-    if hasattr(v, "item"):
-        v = v.item()
-        return None if isinstance(v, float) and math.isnan(v) else v
-    return v
-
-
-def ensure_warehouse() -> None:
-    """Build the warehouse on first use if it's missing (a fresh git clone has only the raw CSVs)."""
-    from tangerine import pipeline
-
-    with _BUILD_LOCK:
-        if not config.WAREHOUSE_PATH.exists():
-            print(f"Warehouse not found - building it from {config.DATA_DIR} (one time, ~15 s)...")
-            if not pipeline.build():
-                raise RuntimeError("Warehouse build failed: see the quality-check output above.")
-
-
-_BUILD_LOCK = threading.Lock()
-
-
-@lru_cache(maxsize=1)
-def _profiles() -> dict[int, dict[str, Any]]:
-    """Load mart_customer_profile once into {account_id: profile}."""
-    from tangerine.pipeline import connect
-
-    ensure_warehouse()
-    con = connect(read_only=True)
-    try:
-        df = con.execute("select * from marts.mart_customer_profile").df()
-    finally:
-        con.close()
-    return {
-        int(row["account_id"]): {k: _python_value(v) for k, v in row.items()}
-        for row in df.to_dict("records")
-    }
-
-
-def account_ids() -> list[int]:
-    """Every account_id the engine knows (4,500)."""
-    return sorted(_profiles())
-
-
-def get_profile(account_id: int | str) -> dict[str, Any]:
-    """Judge numbers, context and flags for one account. Raises UnknownAccount."""
-    try:
-        key = int(account_id)
-    except (TypeError, ValueError):
-        raise UnknownAccount(f"account_id must be a number, got {account_id!r}") from None
-    profiles = _profiles()
-    if key not in profiles:
-        raise UnknownAccount(f"account_id {key} is not in the data ({len(profiles):,} accounts known)")
-    return dict(profiles[key])
 
 
 # ── Runway (judge formula) ───────────────────────────────────────────────────
@@ -461,10 +400,11 @@ def _clean(obj: Any, key: str = "") -> Any:
     return obj
 
 
-def run(account_id: int | str, shock: Shock | str | None = "job_loss_ei55", horizon: int = 24,
+def run(account_id: int | str, shock: Shock | str | None, repo: ProfileRepository, horizon: int = 24,
         discretionary_cut: float | None = None) -> dict[str, Any]:
-    """Everything for one account and one twist, as a JSON-serialisable dict."""
-    profile = get_profile(account_id)
+    """Everything for one account and one twist, as a JSON-serialisable dict. Raises UnknownAccount."""
+    account_id = account_key(account_id)
+    profile = repo.get_profile(account_id)
     shock = as_shock(shock)
     plan = make_plan(profile, shock, discretionary_cut)
     path = simulate(profile, shock, horizon, discretionary_cut=plan.backup_discretionary_cut_pct)
@@ -508,12 +448,3 @@ def summary_text(result: dict[str, Any]) -> str:
     lines += [f"  ! {n}" for n in result["notes"]]
     return "\n".join(lines)
 
-
-if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Run the engine for one account.")
-    parser.add_argument("account_id", type=int)
-    parser.add_argument("--shock", default="job_loss_ei55", choices=list(PRESETS))
-    args = parser.parse_args()
-    print(summary_text(run(args.account_id, args.shock)))

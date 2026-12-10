@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -124,6 +125,18 @@ def build() -> bool:
         con.close()
     print(f"Done in {time.perf_counter() - started:.1f}s - quality checks {'PASSED' if ok else 'FAILED'}")
     return ok
+
+
+_BUILD_LOCK = threading.Lock()
+
+
+def ensure_warehouse() -> None:
+    """Build the warehouse if it's missing (a fresh git clone has only the raw CSVs). Safe to call at startup."""
+    with _BUILD_LOCK:
+        if not config.WAREHOUSE_PATH.exists():
+            print(f"Warehouse not found - building it from {config.DATA_DIR} (one time, ~15 s)...")
+            if not build():
+                raise RuntimeError("Warehouse build failed: see the quality-check output above.")
 
 
 def main(argv: list[str] | None = None) -> int:

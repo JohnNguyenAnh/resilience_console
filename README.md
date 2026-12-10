@@ -39,7 +39,7 @@ pip install -e .                      # makes `tangerine` and `app` importable
 
 python -m tangerine.pipeline          # build warehouse/tangerine.duckdb (~15 s)
 python app/main.py                    # web app on http://localhost:8000
-python -m tangerine.engine 72641 --shock job_loss_ei55   # one account, one shock, from the command line
+python -m tangerine.cli 72641 --shock job_loss_ei55      # one account, one shock, from the command line
 python -m tangerine.findings          # regenerate reports/ and figures
 ```
 

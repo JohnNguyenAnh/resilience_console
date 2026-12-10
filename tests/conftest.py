@@ -23,6 +23,14 @@ def warehouse():
     return config.WAREHOUSE_PATH
 
 
+@pytest.fixture(scope="session")
+def repo(warehouse):
+    """The DuckDB warehouse behind the ProfileRepository interface, loaded once per test session."""
+    from tangerine.repositories.duckdb_repo import DuckDBRepository
+
+    return DuckDBRepository(warehouse)
+
+
 @pytest.fixture(autouse=True)
 def _warehouse_for_data_tests(request):
     """Only tests marked `data` need the warehouse; the rest must run with no dataset (CI)."""

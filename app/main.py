@@ -9,6 +9,7 @@ from __future__ import annotations
 import bisect
 import sys
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
 # Make `app` and `tangerine` importable however this file is started (VS Code Run button, python app/main.py, uvicorn).
@@ -19,14 +20,16 @@ for _p in (_ROOT / "src", _ROOT):
 
 import os
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.plan import build_look_back, build_next_12_months
-from tangerine import check_engine, engine, history
+from tangerine import check_engine, config, engine, history, pipeline
 from tangerine.engine import PRESETS, Shock, UnknownAccount
+from tangerine.repositories.duckdb_repo import DuckDBRepository
+from tangerine.repository import ProfileRepository
 
 STATIC = Path(__file__).parent / "static"
 
@@ -44,12 +47,18 @@ SHOWCASE = {
     "Negative buffer": 66692,
 }
 
+@lru_cache(maxsize=1)
+def get_repo() -> ProfileRepository:
+    """The one repository the app reads through (built on first use; on a fresh clone the warehouse is built first).
+    Tests can swap it with app.dependency_overrides[get_repo]."""
+    pipeline.ensure_warehouse()
+    return DuckDBRepository(config.WAREHOUSE_PATH)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # Load (and on a fresh clone, first build) the warehouse before serving, so no request waits or races on it.
-    engine.account_ids()
-    history.recent_months(engine.account_ids()[0])
-    check_engine.zones()
+    get_repo()
     yield
 
 
@@ -77,24 +86,23 @@ def index() -> FileResponse:
 
 
 @app.get("/api/meta")
-def meta() -> dict:
+def meta(repo: ProfileRepository = Depends(get_repo)) -> dict:
     """Presets (twist cards), showcase accounts and the number of accounts known."""
     return {
         "presets": {name: PRESETS[name].describe() for name in APP_PRESETS},
         "showcase": SHOWCASE,
-        "account_count": len(engine.account_ids()),
+        "account_count": len(repo.account_ids()),
     }
 
 
 @app.get("/api/accounts")
-def accounts() -> list[int]:
+def accounts(repo: ProfileRepository = Depends(get_repo)) -> list[int]:
     """Every valid account_id (sorted). IDs are sparse (20111-99984), so the page offers these instead of guessing."""
-    return engine.account_ids()
+    return repo.account_ids()
 
 
-def nearest_accounts(account_id: int, n: int = 4) -> list[int]:
-    """The n valid account_ids closest to a number that isn't one."""
-    ids = engine.account_ids()
+def nearest_accounts(account_id: int, ids: list[int], n: int = 4) -> list[int]:
+    """The n valid account_ids (from the sorted list ids) closest to a number that isn't one."""
     i = bisect.bisect_left(ids, account_id)
     window = ids[max(0, i - n):i + n]
     return sorted(sorted(window, key=lambda a: abs(a - account_id))[:n])
@@ -110,6 +118,7 @@ def plan(
     bills_increase_amount: float = Query(0.0, ge=0, le=100_000, description="Bills increase in dollars per month."),
     one_off_cost: float = Query(0.0, ge=0, le=1_000_000, description="One-off cost in dollars."),
     one_off_months_of_spending: float = Query(0.0, ge=0, le=12, description="One-off cost in months of spending."),
+    repo: ProfileRepository = Depends(get_repo),
 ) -> dict:
     """Engine result (judge numbers + ours), the 6-month look back and the 12-month plan for one account and shock."""
     if preset is not None:
@@ -126,13 +135,14 @@ def plan(
             one_off_months_of_spending=one_off_months_of_spending,
         )
     try:
-        result = engine.run(account_id, shock, horizon=HORIZON_MONTHS)
+        result = engine.run(account_id, shock, repo, horizon=HORIZON_MONTHS)
     except UnknownAccount as e:
-        raise HTTPException(404, {"message": str(e), "suggestions": nearest_accounts(account_id)}) from None
+        suggestions = nearest_accounts(account_id, repo.account_ids())
+        raise HTTPException(404, {"message": str(e), "suggestions": suggestions}) from None
     # Check-engine light (F10): the no-shock stress runway placed in the F10 test's zones, with the evidence.
-    no_shock_stress = engine.stress_runway(engine.get_profile(account_id), "no_shock")
-    result["check_engine"] = check_engine.light(no_shock_stress.months)
-    look_back = build_look_back(result, history.recent_months(account_id))
+    no_shock_stress = engine.stress_runway(repo.get_profile(account_id), "no_shock")
+    result["check_engine"] = check_engine.light(no_shock_stress.months, repo)
+    look_back = build_look_back(result, history.recent_months(repo, account_id))
     result["resilience_plan"] = {"look_back": look_back, "next_12_months": build_next_12_months(result, look_back)}
     return result
 

@@ -39,8 +39,8 @@ def _has_bad_number(obj) -> bool:
 
 
 @pytest.fixture(scope="module")
-def ids():
-    return engine.account_ids()
+def ids(repo):
+    return repo.account_ids()
 
 
 def test_engine_knows_all_accounts(ids):
@@ -48,19 +48,19 @@ def test_engine_knows_all_accounts(ids):
 
 
 @pytest.mark.parametrize("shock", list(PRESETS) + random_shocks(), ids=lambda s: s if isinstance(s, str) else s.describe())
-def test_run_every_account_without_error(ids, shock):
+def test_run_every_account_without_error(ids, shock, repo):
     for account_id in ids:
-        result = engine.run(account_id, shock, horizon=12)
+        result = engine.run(account_id, shock, repo, horizon=12)
         assert not _has_bad_number(result), f"NaN/inf in output for account {account_id}"
     json.dumps(result, allow_nan=False)  # JSON-serialisable
 
 
 @pytest.mark.parametrize("preset", JUDGE_FORMULA_PRESETS)
-def test_engine_runway_matches_oracle(ids, preset, data_dir):
+def test_engine_runway_matches_oracle(ids, preset, data_dir, repo):
     ref = judge_reference.twist_runways(data_dir)[preset]
     mismatches = []
     for account_id in ids:
-        got = engine.judge_runway(engine.get_profile(account_id), preset).months
+        got = engine.judge_runway(repo.get_profile(account_id), preset).months
         want = ref.at[account_id]
         want = None if pd.isna(want) else float(want)
         if (got is None) != (want is None) or (got is not None and abs(got - want) > 0.1 + 1e-9):
@@ -68,9 +68,9 @@ def test_engine_runway_matches_oracle(ids, preset, data_dir):
     assert not mismatches, f"{len(mismatches)} mismatches, e.g. {mismatches[:5]}"
 
 
-def test_population_anchors(ids):
+def test_population_anchors(ids, repo):
     """Sanity numbers from CLAUDE.md, with the judge runway rounded to 1 decimal."""
-    profiles = [engine.get_profile(a) for a in ids]
+    profiles = [repo.get_profile(a) for a in ids]
     base = [engine.judge_runway(p, "no_shock").months for p in profiles]
     ei = [engine.judge_runway(p, "job_loss_ei55").months for p in profiles]
     assert sum(r is None for r in base) == 3315          # no shortfall with no shock
@@ -80,37 +80,37 @@ def test_population_anchors(ids):
     assert sum(r is None for r in ei) == 234
 
 
-def test_negative_buffer_gives_zero_runway(ids):
-    account = next(a for a in ids if engine.get_profile(a)["buffer"] <= 0)
-    result = engine.run(account, "no_shock")
+def test_negative_buffer_gives_zero_runway(ids, repo):
+    account = next(a for a in ids if repo.get_profile(a)["buffer"] <= 0)
+    result = engine.run(account, "no_shock", repo)
     assert result["judge_runway"]["months"] == 0.0
     assert "buffer already gone" in result["judge_runway"]["label"]
     assert any("overdraft" in n for n in result["notes"])
 
 
-def test_zero_income_account(ids):
-    account = next(a for a in ids if engine.get_profile(a)["typical_income"] == 0)
-    result = engine.run(account, "job_loss_ei55")
+def test_zero_income_account(ids, repo):
+    account = next(a for a in ids if repo.get_profile(a)["typical_income"] == 0)
+    result = engine.run(account, "job_loss_ei55", repo)
     assert result["profile"]["has_zero_income"] is True
     assert not _has_bad_number(result)
 
 
-def test_pensioner_gets_note(ids):
-    account = next(a for a in ids if engine.get_profile(a)["is_pensioner"])
-    notes = engine.run(account, "job_loss_ei55")["notes"]
+def test_pensioner_gets_note(ids, repo):
+    account = next(a for a in ids if repo.get_profile(a)["is_pensioner"])
+    notes = engine.run(account, "job_loss_ei55", repo)["notes"]
     assert any("Pensioner" in n and "may not apply" in n for n in notes)
 
 
-def test_unknown_account_raises():
+def test_unknown_account_raises(repo):
     with pytest.raises(UnknownAccount):
-        engine.get_profile(1)
+        repo.get_profile(1)
     with pytest.raises(UnknownAccount):
-        engine.get_profile("not-a-number")
+        repo.get_profile("not-a-number")
 
 
-def test_unknown_preset_raises():
+def test_unknown_preset_raises(repo):
     with pytest.raises(ValueError):
-        engine.run(engine.account_ids()[0], "alien_invasion")
+        engine.run(repo.account_ids()[0], "alien_invasion", repo)
 
 
 def test_no_shortfall_label():
@@ -128,10 +128,10 @@ def test_runway_formula_toy_cases():
     assert f(1_000_000, 0, 10) == 120.0              # capped
 
 
-def test_simulation_matches_judge_runway_for_permanent_shock(ids):
+def test_simulation_matches_judge_runway_for_permanent_shock(ids, repo):
     """With a permanent shock, the balance first goes negative in month ceil(runway)."""
     for account_id in ids[:300]:
-        p = engine.get_profile(account_id)
+        p = repo.get_profile(account_id)
         r = engine.judge_runway(p, "job_loss_ei55")
         if r.months is None or r.months == 0 or r.months >= 24 or r.buffer_left <= 0:
             continue
@@ -142,17 +142,17 @@ def test_simulation_matches_judge_runway_for_permanent_shock(ids):
         assert engine.months_until_zero(path) == math.ceil(exact)
 
 
-def test_ei_for_six_months_lasts_longer_than_ei_forever(ids):
-    p = next(engine.get_profile(a) for a in ids if engine.get_profile(a)["typical_income"] > 0)
+def test_ei_for_six_months_lasts_longer_than_ei_forever(ids, repo):
+    p = next(repo.get_profile(a) for a in ids if repo.get_profile(a)["typical_income"] > 0)
     forever = engine.simulate(p, Shock(income_factor=0.55), horizon=24)
     six = engine.simulate(p, Shock(income_factor=0.55, duration_months=6, income_after_months=1.0), horizon=24)
     assert six["balance"].iloc[-1] >= forever["balance"].iloc[-1]
 
 
-def test_run_is_fast_when_warm(ids):
-    engine.run(ids[0])  # warm the cache
+def test_run_is_fast_when_warm(ids, repo):
+    engine.run(ids[0], "job_loss_ei55", repo)  # warm up
     started = time.perf_counter()
     for account_id in ids[:100]:
-        engine.run(account_id, "job_loss_plus_bills")
+        engine.run(account_id, "job_loss_plus_bills", repo)
     per_call_ms = (time.perf_counter() - started) * 1000 / 100
     assert per_call_ms < 50, f"run() took {per_call_ms:.1f} ms per call"

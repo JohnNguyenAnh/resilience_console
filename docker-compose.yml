@@ -24,7 +24,7 @@ services:
 
   engine:              # one account from the command line: docker compose run --rm engine 20111 --shock furnace_1_month
     build: .
-    entrypoint: ["python", "-m", "tangerine.engine"]
+    entrypoint: ["python", "-m", "tangerine.cli"]
     command: ["20111"]
     volumes:                         # data + writable warehouse: builds the warehouse on first use if missing
       - ./Tangerine/data:/app/Tangerine/data:ro

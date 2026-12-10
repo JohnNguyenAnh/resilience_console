@@ -1,7 +1,7 @@
 """The check-engine light: F10's stress runway, turned into a red / amber / green zone with its evidence.
 
 The zones are the stress-runway quartiles from the F10 loan test (marts.mart_default_drivers,
-driver = 'stress_runway_with_loan'), read from the warehouse, so the light always matches
+driver = 'stress_runway_with_loan'), read through the ProfileRepository, so the light always matches
 reports/findings.md:
 
     red   = shortest quarter          (Q1)
@@ -13,28 +13,16 @@ anything happens). The evidence is about the 682 borrowers in the test, and is w
 """
 from __future__ import annotations
 
-from functools import lru_cache
 from typing import Any
 
 from tangerine import config
+from tangerine.repository import ZONE_COLUMNS, ProfileRepository
+from tangerine.repository import ZONE_DRIVER as DRIVER
 
-DRIVER = "stress_runway_with_loan"
 
-
-@lru_cache(maxsize=1)
-def zones() -> list[dict[str, Any]]:
+def zones(repo: ProfileRepository) -> list[dict[str, Any]]:
     """Red, amber, green: each with its runway range and how many test borrowers in it defaulted."""
-    from tangerine.engine import ensure_warehouse
-    from tangerine.pipeline import connect
-
-    ensure_warehouse()
-    con = connect(read_only=True)
-    try:
-        q = con.execute(
-            "select group_order, loans, defaults, min_value, max_value from marts.mart_default_drivers "
-            "where driver = ? order by group_order", [DRIVER]).fetchall()
-    finally:
-        con.close()
+    q = [tuple(row[c] for c in ZONE_COLUMNS) for row in repo.zones()]
     if len(q) != 4:
         raise RuntimeError(f"Expected 4 quartiles for {DRIVER}, found {len(q)}")
     (_, l1, d1, _, _), (_, l2, d2, cut1, _), (_, l3, d3, cut2, _), (_, l4, d4, _, _) = q
@@ -49,9 +37,9 @@ def zones() -> list[dict[str, Any]]:
     ]
 
 
-def light(stress_months: float | None) -> dict[str, Any]:
+def light(stress_months: float | None, repo: ProfileRepository) -> dict[str, Any]:
     """The zone for a no-shock stress runway (None = no shortfall, i.e. 120+), with its evidence."""
-    zs = zones()
+    zs = zones(repo)
     months = config.RUNWAY_CAP_MONTHS if stress_months is None else stress_months
     z = next((z for z in zs if months < z["to_months"]), zs[-1])
     out = {**z, "stress_runway_months": stress_months, "default_rate": round(z["defaults"] / z["loans"], 3)}
