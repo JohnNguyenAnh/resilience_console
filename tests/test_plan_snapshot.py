@@ -70,22 +70,51 @@ def test_synthetic_api_returns_hints():
         app.dependency_overrides.clear()
 
 
-def test_synthetic_rebuild_step_for_slow_goal():
-    """A goal that needs more than the cut cap gets a slow-timeline rebuild step, not 'Top the fund back up'."""
+def _plan_for_profile(**overrides) -> dict:
+    """GET /api/plan for synthetic account 900001 with some profile values overridden."""
     fake = fixture_repository()
-    data = {"profiles": {}, "months": {}, "zones": fake.zones()}
     profile = fake.get_profile(900001)
-    profile.update(typical_income=1000.0, typical_spending=1000.0, buffer=0.0, typical_discretionary_spending=300.0)
-    data["profiles"][900001] = profile
-    data["months"][900001] = fake.recent_months(900001, 12)
-    slow = InMemoryRepository(data["profiles"], data["months"], data["zones"])
-    app.dependency_overrides[get_repo] = lambda: slow
+    profile.update(overrides)
+    repo = InMemoryRepository({900001: profile}, {900001: fake.recent_months(900001, 12)}, fake.zones())
+    app.dependency_overrides[get_repo] = lambda: repo
     try:
-        body = TestClient(app).get("/api/plan/900001", params={"preset": "no_shock"}).json()
+        return TestClient(app).get("/api/plan/900001", params={"preset": "no_shock"}).json()
     finally:
         app.dependency_overrides.clear()
+
+
+def _steps(body: dict) -> list[dict]:
+    return [s for ph in body["resilience_plan"]["next_12_months"]["phases"] for s in ph["steps"]]
+
+
+def test_next_milestone_step_words_the_cut_when_spending_exceeds_income():
+    """Goal (2 months) met, but the account spends more than it earns: the 3-month milestone needs a cut,
+    so the step must say so instead of quoting a monthly saving as if it were spare money."""
+    body = _plan_for_profile(typical_income=6339.0, typical_spending=8600.0, typical_discretionary_spending=7425.0,
+                             buffer=17612.0)
+    assert body["plan"]["goal_status"] == "goal_met"
+    three = next(m for m in body["plan"]["milestones"] if m["months"] == 3)
+    assert three["status"] == "needs_cuts" and three["cut_pct"] == pytest.approx(0.396, abs=0.001)
+    step = next(s for s in _steps(body) if s["title"].startswith("Next milestone"))
+    assert "40% cut of discretionary spending" in step["detail"]
+    assert "months at $" not in step["detail"]  # the old, misleading "about 12 months at $682/month"
+
+
+def test_next_milestone_step_when_not_reachable_by_cuts():
+    body = _plan_for_profile(typical_income=1000.0, typical_spending=1300.0, typical_discretionary_spending=500.0,
+                             buffer=2700.0)  # 2-month goal ($2,600) met; 30% of $500 doesn't cover the $300 gap
+    three = next(m for m in body["plan"]["milestones"] if m["months"] == 3)
+    assert three["status"] == "not_reachable"
+    step = next(s for s in _steps(body) if s["title"].startswith("Next milestone"))
+    assert "not reachable by cuts alone" in step["detail"]
+
+
+def test_synthetic_rebuild_step_for_slow_goal():
+    """A goal that needs more than the cut cap gets a slow-timeline rebuild step, not 'Top the fund back up'."""
+    body = _plan_for_profile(typical_income=1000.0, typical_spending=1000.0, buffer=0.0,
+                             typical_discretionary_spending=300.0)
     assert body["plan"]["goal_status"] == "not_realistic"
-    steps = [s for ph in body["resilience_plan"]["next_12_months"]["phases"] for s in ph["steps"]]
+    steps = _steps(body)
     titles = [s["title"] for s in steps]
     assert "Top the fund back up" not in titles
     slow_step = next(s for s in steps if s["title"].startswith("Build the fund at a 30% cut"))

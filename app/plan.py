@@ -259,11 +259,16 @@ def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any], figu
              if m["months"] > plan["target_buffer_months"] and not m["reached"]]
     if later and status in ("saving", "goal_met"):
         nxt = later[0]
-        when = (f" (about {nxt['months_to_reach']} months at {_money(nxt['monthly_saving'])}/month)"
-                if nxt["months_to_reach"] else "")
-        rebuild.append(_item(f"Next milestone: {nxt['months']} months",
-                             f"Then keep going to a {nxt['months']}-month fund "
-                             f"({_money(nxt['target_buffer'])}){when}."))
+        fund = f"a {nxt['months']}-month fund ({_money(nxt['target_buffer'])})"
+        how = {
+            "saving": f"Then keep going to {fund}: about {nxt['months_to_reach']} months at "
+                      f"{_money(nxt['monthly_saving'])}/month.",
+            "needs_cuts": f"Then {fund}: that needs a {_pct(nxt['cut_pct'])} cut of discretionary spending "
+                          f"({_money(nxt['cut_amount'])}/month) for {nxt['months_to_reach']} months.",
+            "not_realistic": f"Then {fund}: not realistic in 12 months. At a {_pct(nxt['cut_pct'])} cut "
+                             f"({_money(nxt['cut_amount'])}/month) it takes about {nxt['months_to_reach']} months.",
+        }.get(nxt.get("status"), f"Then {fund}: not reachable by cuts alone; close the everyday gap first.")
+        rebuild.append(_item(f"Next milestone: {nxt['months']} months", how))
     rebuild.append(_item("Re-run the shock test at month 12",
                          "Check the runway grew. If not, revisit the cuts and fixed costs."))
 

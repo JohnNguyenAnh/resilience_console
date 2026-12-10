@@ -39,10 +39,12 @@ LAST_DATA_MONTH = "2025-12"
 def as_of_settings(as_of: str | None = None) -> tuple[str, date]:
     """The cutoff of a point-in-time build: (last_data_month "YYYY-MM", reference_date = its last day).
 
-    as_of None -> env TANGERINE_AS_OF, else LAST_DATA_MONTH (the full data, today's default build).
+    as_of None -> LAST_DATA_MONTH (the full data, the default build). There is deliberately no environment
+    variable: the app, CLI and tests always open the default warehouse, so a cutoff must be asked for explicitly
+    (`python -m tangerine.pipeline --as-of YYYY-MM` or `pipeline.build(as_of=...)`).
     A build as of a month sees only what was known at the end of that month.
     """
-    month = as_of or os.environ.get("TANGERINE_AS_OF") or LAST_DATA_MONTH
+    month = as_of or LAST_DATA_MONTH
     try:
         year, mon = (int(x) for x in month.split("-"))
         last_day = calendar.monthrange(year, mon)[1]

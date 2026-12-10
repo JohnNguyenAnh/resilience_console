@@ -262,13 +262,15 @@ def _goal(profile: dict, target_months: int) -> dict[str, Any]:
     pct = needed_per_month / D if D > 0 else math.inf
     if pct <= th("goal_max_discretionary_cut"):
         return {**goal, "status": "needs_cuts", "monthly_saving": still_needed / deadline,
-                "months_to_reach": math.ceil(deadline), "cut_pct": pct, "needed_per_month": needed_per_month}
+                "months_to_reach": math.ceil(deadline), "cut_pct": pct, "needed_per_month": needed_per_month,
+                "cut_amount": needed_per_month}
     # Too deep a cut for 12 months: how long at the backup plan's cut instead?
     backup_cut = th("backup_plan_discretionary_cut")
     saved = backup_cut * D - (S - I)  # what the cut leaves for the fund after covering the gap
     slow = {**goal, "needed_cut_pct": pct, "backup_cut_pct": backup_cut, "backup_cut_amount": backup_cut * D}
     if saved > 0:
         return {**slow, "status": "not_realistic", "monthly_saving": saved, "cut_pct": backup_cut,
+                "cut_amount": backup_cut * D,
                 "months_to_reach": math.ceil(still_needed / saved)}
     return {**slow, "status": "not_reachable", "monthly_saving": None, "months_to_reach": None}
 
@@ -295,7 +297,10 @@ def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut
                 goal_summary="")
     plan.milestones = [
         {"months": m["months"], "target_buffer": m["target_buffer"], "reached": m["status"] == "goal_met",
-         "months_to_reach": m["months_to_reach"], "monthly_saving": m["monthly_saving"]}
+         "months_to_reach": m["months_to_reach"], "monthly_saving": m["monthly_saving"],
+         # how: 'goal_met' | 'saving' (from the surplus) | 'needs_cuts' | 'not_realistic' (at the backup cut)
+         # | 'not_reachable'; cut_pct / cut_amount = the discretionary cut that saving depends on, if any
+         "status": m["status"], "cut_pct": m["cut_pct"], "cut_amount": m.get("cut_amount")}
         for m in (_goal(profile, n) for n in config.GOAL_MILESTONES_MONTHS)
     ]
     deadline = th("goal_plan_deadline_months")
@@ -514,7 +519,7 @@ def plan_figures(profile: dict, shock: Shock | str | None, months: list[dict], h
 _RATIO_FIELDS = {"income_volatility_cv", "lean_month_share", "pension_income_share", "cash_income_share",
                  "balance_vs_12m_peak", "buffer_months_of_spending",
                  "backup_discretionary_cut_pct", "backup_cut_needed_for_goal_runway_pct",
-                 "goal_discretionary_cut_pct"}
+                 "goal_discretionary_cut_pct", "cut_pct"}
 _RUNWAY_FIELDS = {"months", "backup_runway_months"}
 
 
