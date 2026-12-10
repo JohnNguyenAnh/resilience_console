@@ -31,4 +31,4 @@ jobs:
 
       # The dataset is never committed, so CI runs only the tests that need no data.
       - name: Tests (no dataset)
-        run: pytest -m "not data" -q
+        run: pytest -m "not data and not postgres" -q

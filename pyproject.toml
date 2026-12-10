@@ -22,6 +22,7 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 markers = [
     "data: needs the full dataset in Tangerine/data/ and a built warehouse (skipped in CI)",
+    "postgres: needs the local Postgres running (docker compose up -d postgres; skipped in CI)",
 ]
 # The test client must run on httpx2; plain httpx is deprecated in Starlette and will stop working.
 filterwarnings = ["error:Using `httpx` with `starlette.testclient`"]

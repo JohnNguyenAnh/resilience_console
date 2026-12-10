@@ -58,6 +58,35 @@ Docker works too: `make all` (build → pipeline → test → findings) or `make
 
 The default build (no `--as-of`) is the full data through 2025-12 and is unchanged. Later phases use this for backtesting: score customers with what was known then, and check against what happened after.
 
+### Local database (PostgreSQL)
+
+Phase 2 moves the warehouse to PostgreSQL 17, run with Docker Compose (needs Docker Desktop). The DuckDB build above still works and stays the reference.
+
+```bash
+cp .env.example .env                 # then replace every change-me with a long random value
+docker compose up -d --wait postgres # start; the first start creates schemas and roles
+docker compose down -v               # reset: deletes the data volume; the next start runs the init script again
+pytest -m postgres -q                # tests that need the running database
+```
+
+The init script (`sql/postgres/init/01_schemas_roles.sql`) runs only when the data volume is empty, so after changing it or a password in `.env`, reset with `docker compose down -v`. If port 5432 is already in use on your machine, set `TG_PG_PORT` (for example `5433`) in `.env`.
+
+**Connect** with the host, port and a user/password from `.env`:
+- psql: `docker compose exec postgres psql -U postgres -d tangerine` (superuser, inside the container), or from your machine `psql "host=localhost port=5433 dbname=tangerine user=tg_analyst"`.
+- A GUI such as DBeaver or pgAdmin: host `localhost`, port `TG_PG_PORT`, database `tangerine`, user `tg_analyst` for read-only browsing.
+- From Python: `tangerine.db.dsn("app")` builds the connection string for a role from `.env`.
+
+**Who may do what.** Each job logs in as its own user with only the rights it needs, so a bug or a leaked password in one part cannot damage the others:
+
+| Login user | Group role | May | May not | Why |
+|---|---|---|---|---|
+| `tg_ingest` | `ingest_role` | create and load tables in `raw` | read or write `staging` / `marts` | the loader only lands files |
+| `tg_transform` | `transform_role` | read `raw`; create `staging` and `marts` (dbt) | write `raw` | transformations never alter the source |
+| `tg_app` | `app_role` | read `marts` | read `raw` or `staging`; write anything | the web app is the most exposed part, so it gets the least |
+| `tg_analyst` | `analyst_ro` | read `staging` and `marts` | write anything | ad-hoc SQL and GUIs cannot break the warehouse |
+
+The superuser (`POSTGRES_USER`) is used only by the init script. Schema `app` is reserved for Phase 4 (users, case notes) and is closed to all four users for now. Default privileges make tables that dbt creates later readable by `tg_app` and `tg_analyst` automatically. `tests/test_pg_roles.py` checks every "may not" above by expecting a permission error.
+
 ## How it fits together
 
 ```
