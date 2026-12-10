@@ -3,14 +3,13 @@
 Needs the running database: `docker compose up -d postgres` (see README "Local database").
 The probe tables are created and dropped here; nothing real is read.
 """
+import psycopg
 import pytest
+from psycopg import errors
+
+from tangerine import db
 
 pytestmark = pytest.mark.postgres
-
-psycopg = pytest.importorskip("psycopg")
-from psycopg import errors  # noqa: E402
-
-from tangerine import db  # noqa: E402
 
 
 def connect(role):

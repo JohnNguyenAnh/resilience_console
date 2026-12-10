@@ -66,6 +66,7 @@ Phase 2 moves the warehouse to PostgreSQL 17, run with Docker Compose (needs Doc
 cp .env.example .env                 # then replace every change-me with a long random value
 docker compose up -d --wait postgres # start; the first start creates schemas and roles
 docker compose down -v               # reset: deletes the data volume; the next start runs the init script again
+python -m tangerine.ingest.load_raw  # load the 9 CSVs into schema raw (~5 s; safe to re-run, logged in raw._load_log)
 pytest -m postgres -q                # tests that need the running database
 ```
 
