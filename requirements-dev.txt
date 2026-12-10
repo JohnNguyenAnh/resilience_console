@@ -2,6 +2,6 @@
 -r requirements.txt
 pytest==9.2.0
 ruff==0.17.6
-httpx==0.29.0
+httpx2==2.18.1  # starlette.testclient (plain httpx is deprecated there)
 jupyterlab==4.6.7
 nbconvert==7.17.2
