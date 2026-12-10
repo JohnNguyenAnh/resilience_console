@@ -13,16 +13,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app, get_repo
-from tests.fakes import fixture_repository
+from tests.fakes import InMemoryRepository, fixture_repository
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
-IGNORED_KEYS = {"hints"}
 
 
 def assert_same(got, want, path="$"):
     if isinstance(want, dict):
         assert isinstance(got, dict), path
-        got = {k: v for k, v in got.items() if k not in IGNORED_KEYS}
         assert set(got) == set(want), f"{path}: keys differ: {set(got) ^ set(want)}"
         for k in want:
             assert_same(got[k], want[k], f"{path}.{k}")
@@ -70,6 +68,28 @@ def test_synthetic_api_returns_hints():
                                   "lean_vs_typical_pct", "balance_kept_by_plan"}
     finally:
         app.dependency_overrides.clear()
+
+
+def test_synthetic_rebuild_step_for_slow_goal():
+    """A goal that needs more than the cut cap gets a slow-timeline rebuild step, not 'Top the fund back up'."""
+    fake = fixture_repository()
+    data = {"profiles": {}, "months": {}, "zones": fake.zones()}
+    profile = fake.get_profile(900001)
+    profile.update(typical_income=1000.0, typical_spending=1000.0, buffer=0.0, typical_discretionary_spending=300.0)
+    data["profiles"][900001] = profile
+    data["months"][900001] = fake.recent_months(900001, 12)
+    slow = InMemoryRepository(data["profiles"], data["months"], data["zones"])
+    app.dependency_overrides[get_repo] = lambda: slow
+    try:
+        body = TestClient(app).get("/api/plan/900001", params={"preset": "no_shock"}).json()
+    finally:
+        app.dependency_overrides.clear()
+    assert body["plan"]["goal_status"] == "not_realistic"
+    steps = [s for ph in body["resilience_plan"]["next_12_months"]["phases"] for s in ph["steps"]]
+    titles = [s["title"] for s in steps]
+    assert "Top the fund back up" not in titles
+    slow_step = next(s for s in steps if s["title"].startswith("Build the fund at a 30% cut"))
+    assert "about 23 months" in slow_step["detail"]
 
 
 @pytest.mark.data

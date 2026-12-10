@@ -118,9 +118,14 @@ def plan(
     bills_increase_amount: float = Query(0.0, ge=0, le=100_000, description="Bills increase in dollars per month."),
     one_off_cost: float = Query(0.0, ge=0, le=1_000_000, description="One-off cost in dollars."),
     one_off_months_of_spending: float = Query(0.0, ge=0, le=12, description="One-off cost in months of spending."),
+    target_months: int = Query(config.GOAL_DEFAULT_MONTHS,
+                               description=f"Emergency-fund goal in months: one of {config.GOAL_MILESTONES_MONTHS}."),
     repo: ProfileRepository = Depends(get_repo),
 ) -> dict:
     """Engine result (judge numbers + ours), the 6-month look back and the 12-month plan for one account and shock."""
+    if target_months not in config.GOAL_MILESTONES_MONTHS:
+        raise HTTPException(422, f"target_months must be one of {list(config.GOAL_MILESTONES_MONTHS)}, "
+                                 f"got {target_months}")
     if preset is not None:
         if preset not in PRESETS:
             raise HTTPException(400, f"Unknown preset {preset!r}. Choose one of: {', '.join(PRESETS)}")
@@ -135,7 +140,7 @@ def plan(
             one_off_months_of_spending=one_off_months_of_spending,
         )
     try:
-        result = engine.run(account_id, shock, repo, horizon=HORIZON_MONTHS)
+        result = engine.run(account_id, shock, repo, horizon=HORIZON_MONTHS, target_months=target_months)
     except UnknownAccount as e:
         suggestions = nearest_accounts(account_id, repo.account_ids())
         raise HTTPException(404, {"message": str(e), "suggestions": suggestions}) from None

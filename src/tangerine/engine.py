@@ -217,7 +217,8 @@ class Plan:
     target_buffer_months: int
     target_buffer: float
     goal_status: str
-    """'goal_met' | 'saving' | 'needs_cuts' | 'not_reachable'"""
+    """'goal_met' | 'saving' | 'needs_cuts' | 'not_realistic' (12-month cut above the cap; timeline at the
+    backup cut) | 'not_reachable' (even the backup cut saves nothing)"""
     goal_summary: str
     monthly_saving: float | None = None
     months_to_goal: int | None = None
@@ -229,14 +230,57 @@ class Plan:
     backup_cut_needed_for_goal_runway_pct: float | None = None
     backup_summary: str = ""
     backup_steps: list[str] = field(default_factory=list)
+    milestones: list[dict[str, Any]] = field(default_factory=list)
+    """One per config.GOAL_MILESTONES_MONTHS: months, target_buffer, reached, months_to_reach, monthly_saving."""
 
 
 def _round_to_10(x: float) -> float:
     return float(round(x / 10.0) * 10)
 
 
-def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut: float | None = None) -> Plan:
-    """Goal plan (build an emergency fund in normal times) + backup plan (if the shock hits)."""
+def _goal(profile: dict, target_months: int) -> dict[str, Any]:
+    """The saving rule for one emergency-fund target (in months of typical spending)."""
+    th = config.threshold
+    I, S, B, D = (profile[k] for k in ("typical_income", "typical_spending", "buffer",  # noqa: E741
+                                       "typical_discretionary_spending"))
+    target = max(S, 0.0) * target_months
+    still_needed = max(target - B, 0.0)
+    surplus = I - S
+    goal = {"months": target_months, "target_buffer": target, "still_needed": still_needed,
+            "status": "goal_met", "monthly_saving": 0.0, "months_to_reach": 0, "cut_pct": None}
+    if S <= 0 or still_needed == 0:
+        return goal
+    if surplus > 0:
+        saving = _round_to_10(min(surplus, th("savings_share_of_surplus") * surplus
+                                  + th("savings_share_of_discretionary") * D))
+        if saving <= 0:
+            saving = round(surplus, 2)
+        return {**goal, "status": "saving", "monthly_saving": saving,
+                "months_to_reach": math.ceil(still_needed / saving)}
+    deadline = th("goal_plan_deadline_months")
+    needed_per_month = still_needed / deadline + (S - I)  # stop the bleed + build the fund
+    pct = needed_per_month / D if D > 0 else math.inf
+    if pct <= th("goal_max_discretionary_cut"):
+        return {**goal, "status": "needs_cuts", "monthly_saving": still_needed / deadline,
+                "months_to_reach": math.ceil(deadline), "cut_pct": pct, "needed_per_month": needed_per_month}
+    # Too deep a cut for 12 months: how long at the backup plan's cut instead?
+    backup_cut = th("backup_plan_discretionary_cut")
+    saved = backup_cut * D - (S - I)  # what the cut leaves for the fund after covering the gap
+    slow = {**goal, "needed_cut_pct": pct, "backup_cut_pct": backup_cut, "backup_cut_amount": backup_cut * D}
+    if saved > 0:
+        return {**slow, "status": "not_realistic", "monthly_saving": saved, "cut_pct": backup_cut,
+                "months_to_reach": math.ceil(still_needed / saved)}
+    return {**slow, "status": "not_reachable", "monthly_saving": None, "months_to_reach": None}
+
+
+def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut: float | None = None,
+              target_months: int = config.GOAL_DEFAULT_MONTHS) -> Plan:
+    """Goal plan (build an emergency fund in normal times) + backup plan (if the shock hits).
+
+    target_months picks the goal from config.GOAL_MILESTONES_MONTHS; every milestone is reported too.
+    """
+    if target_months not in config.GOAL_MILESTONES_MONTHS:
+        raise ValueError(f"target_months must be one of {config.GOAL_MILESTONES_MONTHS}, got {target_months!r}")
     shock = as_shock(shock)
     th = config.threshold
     I, S, B, D, F = (profile[k] for k in ("typical_income", "typical_spending", "buffer",  # noqa: E741 (I = income, the brief's letter)
@@ -245,48 +289,49 @@ def make_plan(profile: dict, shock: Shock | str | None = None, discretionary_cut
     goal_runway = th("backup_plan_runway_goal_months")
 
     # ── Goal plan ──
-    target_months = int(th("target_buffer_months_volatile") if profile["is_volatile_income"]
-                        else th("target_buffer_months_steady"))
-    target = S * target_months
-    surplus = I - S
-    plan = Plan(target_buffer_months=target_months, target_buffer=target, goal_status="", goal_summary="")
-    still_needed = max(target - B, 0.0)
-    why = "volatile income" if profile["is_volatile_income"] else "steady income"
-
+    goal = _goal(profile, target_months)
+    target, still_needed = goal["target_buffer"], goal["still_needed"]
+    plan = Plan(target_buffer_months=target_months, target_buffer=target, goal_status=goal["status"],
+                goal_summary="")
+    plan.milestones = [
+        {"months": m["months"], "target_buffer": m["target_buffer"], "reached": m["status"] == "goal_met",
+         "months_to_reach": m["months_to_reach"], "monthly_saving": m["monthly_saving"]}
+        for m in (_goal(profile, n) for n in config.GOAL_MILESTONES_MONTHS)
+    ]
+    deadline = th("goal_plan_deadline_months")
     if S <= 0:
-        plan.goal_status = "goal_met"
         plan.goal_summary = "No regular spending recorded, so there is nothing to cover. Keep the buffer as is."
-    elif still_needed == 0:
-        plan.goal_status = "goal_met"
+    elif goal["status"] == "goal_met":
         plan.goal_summary = (f"Goal already met: the ${B:,.0f} buffer covers {B / S:.1f} months of spending "
-                             f"(target {target_months} months for {why}). Keep it there.")
-    elif surplus > 0:
-        saving = _round_to_10(min(surplus, th("savings_share_of_surplus") * surplus
-                                  + th("savings_share_of_discretionary") * D))
-        if saving <= 0:
-            saving = round(surplus, 2)
-        plan.goal_status = "saving"
-        plan.monthly_saving = saving
-        plan.months_to_goal = math.ceil(still_needed / saving)
-        plan.goal_summary = (f"Save ${saving:,.0f}/month toward a {target_months}-month emergency fund "
-                             f"(${target:,.0f}, because of {why}). ${still_needed:,.0f} to go: about "
+                             f"(target {target_months} months). Keep it there.")
+    elif goal["status"] == "saving":
+        plan.monthly_saving = goal["monthly_saving"]
+        plan.months_to_goal = goal["months_to_reach"]
+        plan.goal_summary = (f"Save ${plan.monthly_saving:,.0f}/month toward a {target_months}-month emergency "
+                             f"fund (${target:,.0f}). ${still_needed:,.0f} to go: about "
                              f"{plan.months_to_goal} months.")
-    else:
-        deadline = th("goal_plan_deadline_months")
-        needed_per_month = still_needed / deadline + (S - I)  # stop the bleed + build the fund
-        pct = needed_per_month / D if D > 0 else math.inf
-        if pct <= 1:
-            plan.goal_status = "needs_cuts"
-            plan.goal_discretionary_cut_pct = pct
-            plan.monthly_saving = still_needed / deadline
-            plan.goal_summary = (f"Spending is above income in a typical month, so saving needs a cut: trim "
-                                 f"discretionary spending by {pct:.0%} (${needed_per_month:,.0f}/month) to reach "
-                                 f"a {target_months}-month fund (${target:,.0f}) in {deadline:g} months.")
+    elif goal["status"] == "needs_cuts":
+        plan.goal_discretionary_cut_pct = goal["cut_pct"]
+        plan.monthly_saving = goal["monthly_saving"]
+        plan.goal_summary = (f"Spending is above income in a typical month, so saving needs a cut: trim "
+                             f"discretionary spending by {goal['cut_pct']:.0%} (${goal['needed_per_month']:,.0f}"
+                             f"/month) to reach a {target_months}-month fund (${target:,.0f}) in {deadline:g} months.")
+    else:  # not_realistic or not_reachable: the 12-month cut would be above the cap
+        needed = goal["needed_cut_pct"]
+        head = f"Not realistic in {deadline:g} months: a {target_months}-month fund (${target:,.0f}) would need "
+        if goal["status"] == "not_realistic":
+            plan.goal_discretionary_cut_pct = goal["cut_pct"]
+            plan.monthly_saving = goal["monthly_saving"]
+            plan.months_to_goal = goal["months_to_reach"]
+            plan.goal_summary = head + (f"a {needed:.0%} cut of discretionary spending. "
+                                        f"At a {goal['backup_cut_pct']:.0%} cut (${goal['backup_cut_amount']:,.0f}"
+                                        f"/month), a {target_months}-month fund takes about "
+                                        f"{plan.months_to_goal} months.")
         else:
-            plan.goal_status = "not_reachable"
-            plan.goal_summary = (f"Spending is above income and cutting discretionary spending alone cannot build "
-                                 f"a {target_months}-month fund in {deadline:g} months. First step: close the "
-                                 f"${S - I:,.0f}/month gap (income or fixed costs).")
+            why = (f"a {needed:.0%} cut of discretionary spending, and even a {goal['backup_cut_pct']:.0%} cut "
+                   "saves nothing" if math.isfinite(needed) else "cuts, but there is no discretionary spending to cut")
+            plan.goal_summary = head + (f"{why}, so it is not reachable by cuts alone. First step: close the "
+                                        f"${S - I:,.0f}/month gap (income or fixed costs).")
 
     # ── Backup plan: shock hits, fixed costs stay, discretionary spending is cut ──
     income_after, spending_after, one_off = shocked_numbers(profile, shock)
@@ -492,12 +537,12 @@ def _clean(obj: Any, key: str = "") -> Any:
 
 
 def run(account_id: int | str, shock: Shock | str | None, repo: ProfileRepository, horizon: int = 24,
-        discretionary_cut: float | None = None) -> dict[str, Any]:
+        discretionary_cut: float | None = None, target_months: int = config.GOAL_DEFAULT_MONTHS) -> dict[str, Any]:
     """Everything for one account and one twist, as a JSON-serialisable dict. Raises UnknownAccount."""
     account_id = account_key(account_id)
     profile = repo.get_profile(account_id)
     shock = as_shock(shock)
-    plan = make_plan(profile, shock, discretionary_cut)
+    plan = make_plan(profile, shock, discretionary_cut, target_months)
     path = simulate(profile, shock, horizon, discretionary_cut=plan.backup_discretionary_cut_pct)
     return _clean({
         "account_id": int(account_id),

@@ -27,7 +27,7 @@ Account 61810 - shock: income at 55% of typical, household bills +15%
   Runway, no shock        no shortfall (120+)
   Runway, judge formula   22.8 months
   Runway, stress-adjusted 22.7 months   (lean month: $2,773 in, $1,525 after the shock)
-  Goal plan:   Goal already met: the $10,834 buffer covers 5.9 months of spending (target 3 months for steady income). Keep it there.
+  Goal plan:   Goal already met: the $10,834 buffer covers 5.9 months of spending (target 2 months). Keep it there.
   Backup plan: If the shock hits (income at 55% of typical, household bills +15%): keep bills, insurance and loan payments (~$1,334/month), cut discretionary spending by 30% ($198/month). Runway goes from 22.8 months to 39.1 months. Reaching 6 months of runway: already at least 6 months without cuts.
   ! Pensioner: 98% of income is pension (owner age 70). A job-loss / EI shock may not apply - try a bills or repair shock instead.
 ```
@@ -48,7 +48,7 @@ Account 56404 - shock: income at 55% of typical, household bills +15%
   Runway, no shock        no shortfall (120+)
   Runway, judge formula   7.9 months
   Runway, stress-adjusted 5.1 months   (lean month: $8,088 in, $4,448 after the shock)
-  Goal plan:   Save $840/month toward a 6-month emergency fund ($79,129, because of volatile income). $31,427 to go: about 38 months.
+  Goal plan:   Goal already met: the $47,702 buffer covers 3.6 months of spending (target 2 months). Keep it there.
   Backup plan: If the shock hits (income at 55% of typical, household bills +15%): keep bills, insurance and loan payments (~$4,579/month), cut discretionary spending by 30% ($1,756/month). Runway goes from 7.9 months to 11.1 months. Reaching 6 months of runway: already at least 6 months without cuts.
   ! Volatile income (variation 1.06): a lean month brings only $8,088 vs a typical $14,027. The stress runway shows that case.
 ```
@@ -69,7 +69,7 @@ Account 59243 - shock: income at 55% of typical, household bills +15%
   Runway, no shock        0.1 months
   Runway, judge formula   0.1 months
   Runway, stress-adjusted 0.0 months   (lean month: $15 in, $8 after the shock)
-  Goal plan:   Spending is above income and cutting discretionary spending alone cannot build a 6-month fund in 12 months. First step: close the $4,433/month gap (income or fixed costs).
+  Goal plan:   Not realistic in 12 months: a 2-month fund ($16,371) would need cuts, but there is no discretionary spending to cut, so it is not reachable by cuts alone. First step: close the $4,433/month gap (income or fixed costs).
   Backup plan: If the shock hits (income at 55% of typical, household bills +15%): keep bills, insurance and loan payments (~$4,951/month), cut discretionary spending by 30% ($0/month). Runway goes from 0.1 months to 0.1 months. Reaching 6 months of runway: not reachable by cuts alone.
   ! Volatile income (variation 1.72): a lean month brings only $15 vs a typical $3,752. The stress runway shows that case.
   ! Has gone below zero before (226 days in total). Red flag: all 27 loan customers who were overdrawn before getting their loan went on to default.
@@ -94,7 +94,7 @@ Account 72641 - shock: income at 55% of typical, household bills +15%
   Runway, no shock        no shortfall (120+)
   Runway, judge formula   28.3 months
   Runway, stress-adjusted 27.9 months   (lean month: $1,866 in, $1,026 after the shock)
-  Goal plan:   Goal already met: the $10,634 buffer covers 8.7 months of spending (target 3 months for steady income). Keep it there.
+  Goal plan:   Goal already met: the $10,634 buffer covers 8.7 months of spending (target 2 months). Keep it there.
   Backup plan: If the shock hits (income at 55% of typical, household bills +15%): keep bills, insurance and loan payments (~$1,399/month), cut discretionary spending by 30% ($0/month). Runway goes from 28.3 months to 28.3 months. Reaching 6 months of runway: already at least 6 months without cuts.
 ```
 Month-by-month simulation with the shock: the balance stays above zero for all 24 months.
@@ -114,7 +114,7 @@ Account 66692 - shock: income at 55% of typical, household bills +15%
   Runway, no shock        0 months - buffer already gone
   Runway, judge formula   0 months - buffer already gone
   Runway, stress-adjusted 0 months - buffer already gone   (lean month: $10,175 in, $5,596 after the shock)
-  Goal plan:   Spending is above income in a typical month, so saving needs a cut: trim discretionary spending by 35% ($3,940/month) to reach a 3-month fund ($33,347) in 12 months.
+  Goal plan:   Spending is above income in a typical month, so saving needs a cut: trim discretionary spending by 27% ($3,013/month) to reach a 2-month fund ($22,232) in 12 months.
   Backup plan: If the shock hits (income at 55% of typical, household bills +15%): keep bills, insurance and loan payments (~$0/month), cut discretionary spending by 30% ($3,332/month). Runway goes from 0 months - buffer already gone to 0 months - buffer already gone. Reaching 6 months of runway: not reachable by cuts alone - the buffer is already gone.
   ! Buffer is $-3,899 (at or below zero): runway is 0 under any shock. Step 1 is getting out of overdraft.
   ! Has gone below zero before (265 days in total). Red flag: all 27 loan customers who were overdrawn before getting their loan went on to default.

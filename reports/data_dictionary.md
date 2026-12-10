@@ -4,6 +4,15 @@ _Generated from the column comments stored in the warehouse (`select * from duck
 
 **JUDGE** = exact official definition from the brief · **OURS** = our own metric, always shown beside the judge number · **FLAG** = true/false warning. Money is CAD.
 
+## `marts.build_info`
+
+One row: the cutoff this warehouse was built as of.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `as_of_month` | VARCHAR | Last month of data this build may see, YYYY-MM. |
+| `built_at` | TIMESTAMP | When the build ran. |
+
 ## `marts.config_thresholds`
 
 Every threshold our flags and plans use, copied from src/tangerine/config.py so SQL and Python agree.
@@ -148,7 +157,7 @@ One row per account: the judges' numbers (I, F, S, H, B, P), our context numbers
 | `typical_spending` | DOUBLE | JUDGE S — typical monthly spending = median of money_out. CAD/month. |
 | `typical_household_bills` | DOUBLE | JUDGE H — typical household bills = median of household_bills. Rent / utility shocks scale this. CAD/month. |
 | `buffer` | DOUBLE | JUDGE B — savings buffer = mean of avg_daily_balance over the account's last 6 months. CAD. |
-| `running_loan_payment` | DOUBLE | JUDGE P — loan monthly payment if the loan is still running at end of 2025 (status C or D), else 0. CAD/month. |
+| `running_loan_payment` | DOUBLE | JUDGE P — loan monthly payment if the loan is still running at the build's reference date (end of 2025 for the full build: status C or D), else 0. CAD/month. |
 | `typical_discretionary_spending` | DOUBLE | OURS (D) — median of cash withdrawals + card withdrawals + unlabelled transfers out: the spending a customer could cut. CAD/month. |
 | `lean_month_income_p25` | DOUBLE | OURS — income in a lean month = 25th percentile of the account's own monthly money_in. Used by the stress runway. CAD/month. |
 | `typical_monthly_surplus` | DOUBLE | typical_income - typical_spending. Positive = saves money in a typical month. CAD/month. |
@@ -170,7 +179,7 @@ One row per account: the judges' numbers (I, F, S, H, B, P), our context numbers
 | `has_card` | BOOLEAN | True if anyone on the account holds a card. |
 | `best_card_type` | VARCHAR | gold > classic > junior, or none. |
 | `has_loan` | BOOLEAN | True if the account ever took a loan. |
-| `loan_status` | VARCHAR | A repaid, B defaulted, C running OK, D running in debt; NULL if no loan. |
+| `loan_status` | VARCHAR | A repaid, B defaulted, C running OK, D running in debt; NULL if no loan, and NULL in a point-in-time build (only known at the end of the data). |
 | `loan_monthly_payment` | DOUBLE | Loan monthly payment whatever the status, CAD. NULL if no loan. |
 | `loan_end_date` | DATE | Date the loan ends (start + duration). NULL if no loan. |
 | `is_volatile_income` | BOOLEAN | FLAG — income_volatility_cv above the volatile_income_cv threshold (0.45, top quartile). |
@@ -266,10 +275,12 @@ Months of runway per account under the judges' example twists (judge formula) an
 | `lean_month_income_ratio` | 0.55 | A 'lean month' is a month whose money in is below this fraction of the account's own typical income (same size as the EI job-loss shock). |
 | `balance_slide_ratio` | 0.5 | Balance is 'sliding' when last month's average balance is below this fraction of the highest monthly average balance in the 12 months before it. |
 | `short_history_months` | 18 | History is 'short' when the account has fewer than this many months of data. |
-| `target_buffer_months_steady` | 3 | Emergency-fund goal, in months of typical spending, for customers with steady income. |
-| `target_buffer_months_volatile` | 6 | Emergency-fund goal, in months of typical spending, for customers with volatile income. |
 | `backup_plan_discretionary_cut` | 0.3 | Default share of discretionary spending the backup plan cuts when a shock hits. |
 | `backup_plan_runway_goal_months` | 6 | The backup plan reports the discretionary cut needed to reach this many months of runway. |
+| `goal_max_discretionary_cut` | 0.5 | Goal plan: a 12-month emergency-fund goal that needs a bigger cut of discretionary spending than this is 'not realistic in 12 months'; the plan shows the timeline at the backup plan's cut instead. |
 | `savings_share_of_surplus` | 0.5 | Goal plan: save this share of the monthly surplus (money in minus spending)... |
 | `savings_share_of_discretionary` | 0.1 | ...plus this share of discretionary spending, capped at the full surplus. |
+| `look_back_balance_shrink_ratio` | 0.8 | Look back: savings 'shrank' when the latest month's average balance is below this fraction of the first month's. |
+| `look_back_balance_grow_ratio` | 1.1 | Look back: savings 'grew' when the latest month's average balance is above this multiple of the first month's. |
+| `look_back_discretionary_high_ratio` | 1.25 | Look back: recent discretionary spending is flagged as 'above usual' above this multiple of the typical (median) discretionary spending. |
 | `goal_plan_deadline_months` | 12 | Goal plan when there is no surplus: the discretionary cut needed to reach the target within this many months. |

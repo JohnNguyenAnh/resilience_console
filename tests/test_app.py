@@ -133,6 +133,9 @@ def test_api_errors():
     assert client.get("/api/plan/20111", params={"preset": "meteor"}).status_code == 400
     assert client.get("/api/plan/20111", params={"income_factor": -1}).status_code == 422
     assert client.get("/api/plan/20111", params={"bills_increase_amount": -5}).status_code == 422
+    bad_goal = client.get("/api/plan/20111", params={"target_months": 4})
+    assert bad_goal.status_code in (400, 422) and "target_months" in bad_goal.text
+    assert client.get("/api/plan/20111", params={"target_months": 3}).json()["plan"]["target_buffer_months"] == 3
 
 
 def test_other_uis_can_call_the_api():

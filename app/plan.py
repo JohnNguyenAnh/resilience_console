@@ -244,12 +244,26 @@ def build_next_12_months(result: dict[str, Any], look_back: dict[str, Any], figu
         rebuild.append(_item(f"Keep discretionary {_pct(plan['goal_discretionary_cut_pct'])} lower",
                              f"Spending is above income in a typical month, so the {target} has to come from cuts.",
                              "warn"))
+    elif status == "not_realistic":
+        rebuild.append(_item(f"Build the fund at a {_pct(plan['goal_discretionary_cut_pct'])} cut",
+                             f"A {target} in 12 months would need too deep a cut. Saving "
+                             f"{_money(plan['monthly_saving'])}/month gets there in about {plan['months_to_goal']} "
+                             "months.", "warn"))
     elif status == "not_reachable":
         rebuild.append(_item("Close the everyday gap first",
                              f"Spending is above income by {_money(figures['typical_gap'])}/month "
                              f"in a typical month; the {target} needs more income or lower fixed costs.", "urgent"))
     else:
         rebuild.append(_item("Top the fund back up", f"Return savings to the {target} the account already had.", "good"))
+    later = [m for m in plan.get("milestones", [])
+             if m["months"] > plan["target_buffer_months"] and not m["reached"]]
+    if later and status in ("saving", "goal_met"):
+        nxt = later[0]
+        when = (f" (about {nxt['months_to_reach']} months at {_money(nxt['monthly_saving'])}/month)"
+                if nxt["months_to_reach"] else "")
+        rebuild.append(_item(f"Next milestone: {nxt['months']} months",
+                             f"Then keep going to a {nxt['months']}-month fund "
+                             f"({_money(nxt['target_buffer'])}){when}."))
     rebuild.append(_item("Re-run the shock test at month 12",
                          "Check the runway grew. If not, revisit the cuts and fixed costs."))
 

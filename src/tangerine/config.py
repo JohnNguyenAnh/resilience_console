@@ -70,6 +70,11 @@ RUNWAY_CAP_MONTHS = 120.0
 NO_SHORTFALL_LABEL = "no shortfall (120+)"
 EI_REPLACEMENT_RATE = 0.55  # EI pays 55% of usual income
 
+# Emergency-fund goal, in months of typical spending. The plan reports progress toward every
+# milestone; the advisor picks which one is "the goal" (default: the first, so it is reachable).
+GOAL_MILESTONES_MONTHS: tuple[int, ...] = (2, 3, 6)
+GOAL_DEFAULT_MONTHS = 2
+
 # ── Thresholds for our risk flags and plans ──────────────────────────────────
 # name -> (value, plain-English meaning). Mirrored into marts.config_thresholds.
 THRESHOLDS: dict[str, tuple[float, str]] = {
@@ -96,14 +101,6 @@ THRESHOLDS: dict[str, tuple[float, str]] = {
         18,
         "History is 'short' when the account has fewer than this many months of data.",
     ),
-    "target_buffer_months_steady": (
-        3,
-        "Emergency-fund goal, in months of typical spending, for customers with steady income.",
-    ),
-    "target_buffer_months_volatile": (
-        6,
-        "Emergency-fund goal, in months of typical spending, for customers with volatile income.",
-    ),
     "backup_plan_discretionary_cut": (
         0.30,
         "Default share of discretionary spending the backup plan cuts when a shock hits.",
@@ -111,6 +108,11 @@ THRESHOLDS: dict[str, tuple[float, str]] = {
     "backup_plan_runway_goal_months": (
         6,
         "The backup plan reports the discretionary cut needed to reach this many months of runway.",
+    ),
+    "goal_max_discretionary_cut": (
+        0.50,
+        "Goal plan: a 12-month emergency-fund goal that needs a bigger cut of discretionary spending than this is "
+        "'not realistic in 12 months'; the plan shows the timeline at the backup plan's cut instead.",
     ),
     "savings_share_of_surplus": (
         0.50,

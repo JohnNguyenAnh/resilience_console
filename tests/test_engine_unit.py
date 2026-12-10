@@ -73,3 +73,101 @@ def test_run_matches_duckdb(duck_and_copy, preset):
     duck, copy = duck_and_copy
     for account_id in REAL_SHOWCASE:
         assert engine.run(account_id, preset, copy) == engine.run(account_id, preset, duck)
+
+
+# ── Goal milestones (2 / 3 / 6 months) ───────────────────────────────────────
+def _goal_profile(fake, **overrides):
+    profile = dict(fake.get_profile(NORMAL))
+    profile.update(overrides)
+    return profile
+
+
+def _milestones(plan):
+    return {m["months"]: m for m in plan.milestones}
+
+
+def test_milestones_partial(fake):
+    plan = engine.make_plan(_goal_profile(fake, typical_spending=1000.0, buffer=2500.0, typical_income=1500.0),
+                            "no_shock")
+    ms = _milestones(plan)
+    assert list(ms) == [2, 3, 6]
+    assert [ms[m]["target_buffer"] for m in (2, 3, 6)] == [2000.0, 3000.0, 6000.0]
+    assert ms[2]["reached"] and ms[2]["months_to_reach"] == 0
+    assert not ms[3]["reached"] and not ms[6]["reached"]
+    assert ms[3]["months_to_reach"] <= ms[6]["months_to_reach"]
+
+
+def test_milestones_dormant_account(fake):
+    """Review Focus 2: S = 0 must not divide by zero; every milestone is trivially met."""
+    plan = engine.make_plan(_goal_profile(fake, typical_spending=0.0, typical_income=0.0), "no_shock")
+    for m in plan.milestones:
+        assert m["target_buffer"] == 0
+        assert m["reached"] and m["months_to_reach"] == 0
+
+
+def test_milestones_negative_buffer(fake):
+    """Review Focus 3: a negative buffer reaches nothing, and never gets a negative time."""
+    plan = engine.make_plan(_goal_profile(fake, typical_spending=1000.0, buffer=-500.0), "no_shock")
+    for m in plan.milestones:
+        assert not m["reached"]
+        assert m["months_to_reach"] is None or m["months_to_reach"] >= 0
+
+
+def test_invalid_target_months(fake):
+    with pytest.raises(ValueError, match="target_months"):
+        engine.make_plan(fake.get_profile(NORMAL), "no_shock", target_months=4)
+
+
+def test_default_target_is_two(fake):
+    plan = engine.run(NORMAL, "no_shock", fake)["plan"]
+    assert plan["target_buffer_months"] == 2
+    assert [m["months"] for m in plan["milestones"]] == [2, 3, 6]
+
+
+def test_target_months_picks_the_goal(fake):
+    plan = engine.make_plan(fake.get_profile(NORMAL), "no_shock", target_months=6)
+    assert plan.target_buffer_months == 6
+    assert plan.target_buffer == pytest.approx(6 * fake.get_profile(NORMAL)["typical_spending"])
+
+
+# ── Goal cut cap: above 50% of discretionary spending is "not realistic in 12 months" ──
+def _gap_profile(fake, discretionary):
+    """Income == spending, no buffer: a 2-month fund ($2,000) needs $166.67/month over 12 months."""
+    return _goal_profile(fake, typical_income=1000.0, typical_spending=1000.0, buffer=0.0,
+                         typical_discretionary_spending=discretionary)
+
+
+def test_goal_cut_just_under_cap_shows_the_cut(fake):
+    plan = engine.make_plan(_gap_profile(fake, 340.0), "no_shock")  # 166.67 / 340 = 49%
+    assert plan.goal_status == "needs_cuts"
+    assert plan.goal_discretionary_cut_pct == pytest.approx(0.490, abs=0.001)
+    assert "trim discretionary spending by 49%" in plan.goal_summary
+
+
+def test_goal_cut_over_cap_shows_timeline_at_backup_cut(fake):
+    plan = engine.make_plan(_gap_profile(fake, 300.0), "no_shock")  # 166.67 / 300 = 56% > 50%
+    assert plan.goal_status == "not_realistic"
+    assert "Not realistic in 12 months" in plan.goal_summary
+    # 30% of $300 = $90/month saved -> $2,000 takes ceil(2000 / 90) = 23 months
+    assert "At a 30% cut ($90/month), a 2-month fund takes about 23 months" in plan.goal_summary
+    assert plan.goal_discretionary_cut_pct == pytest.approx(0.30)
+    assert (plan.monthly_saving, plan.months_to_goal) == (pytest.approx(90.0), 23)
+    two = _milestones(plan)[2]
+    assert (two["months_to_reach"], two["monthly_saving"]) == (23, pytest.approx(90.0))
+
+
+def test_negative_buffer_account_not_realistic_wording(fake):
+    """900003: a 2-month fund would need ~100% of discretionary spending; a 30% cut doesn't close the gap."""
+    plan = engine.make_plan(fake.get_profile(NEGATIVE), "job_loss_ei55")
+    assert plan.goal_status == "not_reachable"
+    assert "Not realistic in 12 months" in plan.goal_summary
+    assert "not reachable by cuts alone" in plan.goal_summary
+    assert plan.monthly_saving is None and plan.months_to_goal is None
+
+
+def test_goal_with_no_discretionary_spending_says_so_once(fake):
+    plan = engine.make_plan(_goal_profile(fake, typical_income=1000.0, typical_spending=1200.0, buffer=0.0,
+                                          typical_discretionary_spending=0.0), "no_shock")
+    assert plan.goal_status == "not_reachable"
+    assert "no discretionary spending to cut, so it is not reachable by cuts alone" in plan.goal_summary
+    assert "Even a" not in plan.goal_summary
