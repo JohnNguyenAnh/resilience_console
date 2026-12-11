@@ -60,7 +60,7 @@ def mismatches(duck: pd.DataFrame, pg: pd.DataFrame, keys: list[str], atol: floa
             if a is None or b is None:
                 same = a is None and b is None
             elif isinstance(a, float) and isinstance(b, float) and not isinstance(a, bool):
-                same = math.isclose(a, b, abs_tol=atol)
+                same = math.isclose(a, b, rel_tol=0, abs_tol=atol)  # absolute only: atol=0 is exact
             else:
                 same = a == b
             if not same:
