@@ -19,6 +19,8 @@ ALL_MARTS = {
     "mart_shock_runways": ["account_id"],  # rounding rule and its one allowed cause: test_dbt_marts_parity.py
     "mart_loan_preloan": ["loan_id"],
     "mart_default_drivers": ["driver", "group_order"],
+    "mart_balance_slide": ["account_id", "month"],
+    "mart_balance_slide_summary": ["months_before_first_overdraft"],
 }
 # Columns that differ by design and are compared by type only.
 NOT_COMPARED = {}

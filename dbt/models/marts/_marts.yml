@@ -318,3 +318,34 @@ models:
       description: 'Smallest driver value in the group.'
     - name: max_value
       description: 'Largest driver value in the group.'
+  - name: mart_balance_slide
+    description: 'For every defaulted loan account: average balance vs its trailing 12-month peak in each of the 12 months before its first overdraft.'
+    columns:
+    - name: account_id
+      description: 'Defaulted loan account.'
+    - name: first_overdraft_month
+      description: 'First month with a day below zero, YYYY-MM.'
+    - name: months_before_first_overdraft
+      description: '1 = the month just before the first overdraft, 12 = a year before.'
+    - name: month
+      description: 'Calendar month of this row, YYYY-MM.'
+    - name: avg_daily_balance
+      description: 'Average end-of-day balance that month, CAD.'
+    - name: trailing_12m_peak_balance
+      description: 'Highest monthly average balance in the 12 months up to and including this one, CAD.'
+    - name: balance_vs_12m_peak
+      description: 'avg_daily_balance / trailing_12m_peak_balance (1 = at peak).'
+  - name: mart_balance_slide_summary
+    description: 'Median balance-vs-peak across defaulted accounts, for each of the 12 months before the first overdraft.'
+    columns:
+    - name: months_before_first_overdraft
+      description: '1 = the month just before the first overdraft.'
+      data_tests:
+      - unique
+      - not_null
+    - name: accounts
+      description: 'Defaulted accounts with data that many months before their first overdraft.'
+    - name: median_balance_vs_12m_peak
+      description: 'Median of balance_vs_12m_peak (0.24 = balance at 24% of its recent peak).'
+    - name: mean_balance_vs_12m_peak
+      description: 'Mean of balance_vs_12m_peak.'

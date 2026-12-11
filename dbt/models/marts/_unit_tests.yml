@@ -146,3 +146,71 @@ unit_tests:
         - {driver: pre_loan_income_cv,     group_order: 4, loans: 1, defaults: 1, min_value: 0.4, max_value: 0.4}
         - {driver: pre_loan_was_overdrawn, group_order: 1, loans: 4, defaults: 2, min_value: null, max_value: null}
         - {driver: pre_loan_was_overdrawn, group_order: 2, loans: 1, defaults: 0, min_value: null, max_value: null}
+
+  - name: balance_slide_window_and_first_overdraft
+    description: >
+      Only defaulted accounts; the first overdraft is the EARLIEST overdrawn month (month 14 of account 1,
+      not 15); rows are kept for months 1 to 12 before it (month numbers 13 down to 2), never 0 or 13.
+      The trailing peak covers the current month and the 11 before it: the one-off 1000 balance of month 1
+      is inside the window up to month 12 and outside it from month 13. Account 2 went below zero but did
+      not default, so it has no rows.
+    model: mart_balance_slide
+    given:
+      - input: ref('stg_loans')
+        rows:
+          - {account_id: 1, is_defaulted: true}
+          - {account_id: 2, is_defaulted: false}
+      - input: ref('fact_account_month')
+        rows:
+          - {account_id: 1, month: '2024-01', month_number: 1, avg_daily_balance: 1000.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-02', month_number: 2, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-03', month_number: 3, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-04', month_number: 4, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-05', month_number: 5, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-06', month_number: 6, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-07', month_number: 7, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-08', month_number: 8, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-09', month_number: 9, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-10', month_number: 10, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-11', month_number: 11, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2024-12', month_number: 12, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2025-01', month_number: 13, avg_daily_balance: 100.0, was_overdrawn: false}
+          - {account_id: 1, month: '2025-02', month_number: 14, avg_daily_balance: 100.0, was_overdrawn: true}
+          - {account_id: 1, month: '2025-03', month_number: 15, avg_daily_balance: 100.0, was_overdrawn: true}
+          - {account_id: 2, month: '2024-01', month_number: 1, avg_daily_balance: 50.0, was_overdrawn: true}
+          - {account_id: 2, month: '2024-02', month_number: 2, avg_daily_balance: 50.0, was_overdrawn: true}
+          - {account_id: 2, month: '2024-03', month_number: 3, avg_daily_balance: 50.0, was_overdrawn: true}
+    expect:
+      rows:
+        - {account_id: 1, month: '2024-02', months_before_first_overdraft: 12, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-03', months_before_first_overdraft: 11, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-04', months_before_first_overdraft: 10, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-05', months_before_first_overdraft: 9, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-06', months_before_first_overdraft: 8, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-07', months_before_first_overdraft: 7, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-08', months_before_first_overdraft: 6, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-09', months_before_first_overdraft: 5, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-10', months_before_first_overdraft: 4, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-11', months_before_first_overdraft: 3, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2024-12', months_before_first_overdraft: 2, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 1000.0}
+        - {account_id: 1, month: '2025-01', months_before_first_overdraft: 1, first_overdraft_month: '2025-02', trailing_12m_peak_balance: 100.0}
+
+  - name: balance_slide_summary_uses_the_median
+    description: >
+      Four accounts one month before their first overdraft at 0.125, 0.25, 0.375 and 1.0 of their peak: the
+      even-count median is (0.25 + 0.375) / 2 = 0.3125 (not the mean 0.4375, not percentile_disc 0.25). Two months
+      before: 0.5 and 0.75, median 0.625. Values are exact in binary, so the comparison is exact.
+    model: mart_balance_slide_summary
+    given:
+      - input: ref('mart_balance_slide')
+        rows:
+          - {account_id: 1, months_before_first_overdraft: 1, balance_vs_12m_peak: 0.125}
+          - {account_id: 2, months_before_first_overdraft: 1, balance_vs_12m_peak: 0.25}
+          - {account_id: 3, months_before_first_overdraft: 1, balance_vs_12m_peak: 0.375}
+          - {account_id: 4, months_before_first_overdraft: 1, balance_vs_12m_peak: 1.0}
+          - {account_id: 1, months_before_first_overdraft: 2, balance_vs_12m_peak: 0.5}
+          - {account_id: 2, months_before_first_overdraft: 2, balance_vs_12m_peak: 0.75}
+    expect:
+      rows:
+        - {months_before_first_overdraft: 1, accounts: 4, median_balance_vs_12m_peak: 0.3125}
+        - {months_before_first_overdraft: 2, accounts: 2, median_balance_vs_12m_peak: 0.625}
