@@ -392,3 +392,10 @@ models:
       description: 'Sample size behind the number.'
     - name: source
       description: 'Mart the number was computed from.'
+  - name: build_info
+    description: 'One row: the cutoff this warehouse was built as of.'
+    columns:
+    - name: as_of_month
+      description: 'Last month of data this build may see, YYYY-MM.'
+    - name: built_at
+      description: 'When the build ran.'

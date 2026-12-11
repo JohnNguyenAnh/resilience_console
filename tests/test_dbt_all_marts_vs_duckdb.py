@@ -23,13 +23,28 @@ ALL_MARTS = {
     "mart_balance_slide_summary": ["months_before_first_overdraft"],
     "mart_committed_obligations": ["account_id"],
     "mart_findings": ["finding_id", "metric"],
+    "build_info": ["as_of_month"],
 }
 # Columns that differ by design and are compared by type only.
-NOT_COMPARED = {}
+NOT_COMPARED = {"build_info": ["built_at"]}  # when each warehouse was built
 
 
 def duck(con, sql):
     return con.execute(sql).df()
+
+
+def test_every_duckdb_mart_is_compared(con):
+    """The list above is the whole of DuckDB's marts schema, so a new mart cannot be skipped by accident."""
+    duck_tables = {r[0] for r in con.execute(
+        "select table_name from duckdb_tables() where schema_name = 'marts'").fetchall()}
+    assert duck_tables == set(ALL_MARTS), (f"not compared: {sorted(duck_tables - set(ALL_MARTS))}, "
+                                           f"not in DuckDB: {sorted(set(ALL_MARTS) - duck_tables)}")
+
+
+def test_build_info_built_at_is_this_build():
+    """built_at is not compared with DuckDB (each warehouse has its own build time), but it must be set."""
+    built_at = pg_frame("select built_at from marts.build_info")["built_at"]
+    assert len(built_at) == 1 and built_at.notna().all()
 
 
 @pytest.mark.parametrize("table", list(ALL_MARTS))
