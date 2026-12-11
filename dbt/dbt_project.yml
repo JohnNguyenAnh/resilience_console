@@ -25,3 +25,6 @@ models:
       +schema: staging
     marts:
       +schema: marts
+      +persist_docs:          # descriptions become Postgres comments (visible in psql, DBeaver, pgAdmin)
+        relation: true
+        columns: true

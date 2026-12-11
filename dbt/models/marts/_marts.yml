@@ -1,0 +1,32 @@
+version: 2
+
+# Descriptions are the comments of the DuckDB reference marts (sql/20_marts/*.sql), persisted to Postgres.
+models:
+  - name: dim_district
+    description: 'One row per district (the bank''s original Czech regions): population, salary, unemployment, crime.'
+    columns:
+    - name: district_id
+      description: District ID (joins to dim_account.branch_district_id).
+      data_tests:
+      - unique
+      - not_null
+    - name: district_name
+      description: District name.
+    - name: region
+      description: One of 8 larger regions the district belongs to.
+    - name: inhabitants
+      description: Population of the district.
+    - name: urban_ratio_pct
+      description: Share of inhabitants living in cities, in percent.
+    - name: average_monthly_salary
+      description: Average monthly salary in the district, CAD.
+    - name: unemployment_rate_2022
+      description: Unemployment rate 2022, percent. NULL for district 69.
+    - name: unemployment_rate_2023
+      description: Unemployment rate 2023, percent.
+    - name: entrepreneurs_per_1000
+      description: Entrepreneurs per 1,000 inhabitants.
+    - name: crimes_2022
+      description: Number of crimes committed in 2022. NULL for district 69.
+    - name: crimes_2023
+      description: Number of crimes committed in 2023.
