@@ -121,3 +121,28 @@ unit_tests:
       rows:
         - {loan_id: 11, pre_loan_months: 2, pre_loan_typical_income: 15.0, pre_loan_avg_balance: 100.0, pre_loan_buffer_last_6_months: 100.0, pre_loan_was_overdrawn: false, judge_runway_with_loan: 120.0}
         - {loan_id: 12, pre_loan_months: 7, pre_loan_typical_income: 50.0, pre_loan_avg_balance: 200.0, pre_loan_buffer_last_6_months: 100.0, pre_loan_was_overdrawn: false, judge_runway_with_loan: 5.0}
+
+  - name: default_drivers_quartile_cut
+    description: >
+      Quartiles cut on rank: rank <= 1 + 0.25 (n - 1) is Q1, and so on. With n = 5 the cuts are ranks 2 / 3 / 4,
+      so Q1 holds exactly two loans. Loans 2 and 3 tie on the driver (0.2); the tie is broken by account_id, so
+      account 2 (defaulted) ranks 2nd and is in Q1, account 3 (not defaulted) ranks 3rd and is in Q2.
+      Reversing the tie-break, or cutting with < instead of <=, moves the default out of Q1.
+      Only pre_loan_income_cv is set; NULL drivers are left out of the ranking.
+    model: mart_default_drivers
+    given:
+      - input: ref('mart_loan_preloan')
+        rows:
+          - {account_id: 1, is_defaulted: false, pre_loan_income_cv: 0.1, pre_loan_was_overdrawn: true}
+          - {account_id: 2, is_defaulted: true,  pre_loan_income_cv: 0.2, pre_loan_was_overdrawn: false}
+          - {account_id: 3, is_defaulted: false, pre_loan_income_cv: 0.2, pre_loan_was_overdrawn: false}
+          - {account_id: 4, is_defaulted: false, pre_loan_income_cv: 0.3, pre_loan_was_overdrawn: false}
+          - {account_id: 5, is_defaulted: true,  pre_loan_income_cv: 0.4, pre_loan_was_overdrawn: false}
+    expect:
+      rows:
+        - {driver: pre_loan_income_cv,     group_order: 1, loans: 2, defaults: 1, min_value: 0.1, max_value: 0.2}
+        - {driver: pre_loan_income_cv,     group_order: 2, loans: 1, defaults: 0, min_value: 0.2, max_value: 0.2}
+        - {driver: pre_loan_income_cv,     group_order: 3, loans: 1, defaults: 0, min_value: 0.3, max_value: 0.3}
+        - {driver: pre_loan_income_cv,     group_order: 4, loans: 1, defaults: 1, min_value: 0.4, max_value: 0.4}
+        - {driver: pre_loan_was_overdrawn, group_order: 1, loans: 4, defaults: 2, min_value: null, max_value: null}
+        - {driver: pre_loan_was_overdrawn, group_order: 2, loans: 1, defaults: 0, min_value: null, max_value: null}

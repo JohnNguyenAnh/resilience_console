@@ -299,3 +299,22 @@ models:
       description: 'Same, with income = 0.55 x pre-loan typical income (job loss with EI).'
     - name: stress_runway_with_loan
       description: 'OURS — same formula with income = pre-loan lean month (25th percentile). Lower = riskier.'
+  - name: mart_default_drivers
+    description: 'Default rate by quartile of each pre-loan driver (Q1 = lowest value), plus by "went below zero before the loan".'
+    columns:
+    - name: driver
+      description: 'Column of mart_loan_preloan being tested.'
+    - name: group_label
+      description: 'Quartile label (Q1 lowest ... Q4 highest) or yes/no group.'
+    - name: group_order
+      description: 'Sort order of the groups.'
+    - name: loans
+      description: 'Number of loans in the group.'
+    - name: defaults
+      description: 'Number of defaulted loans (status B or D) in the group.'
+    - name: default_rate
+      description: 'defaults / loans (0-1).'
+    - name: min_value
+      description: 'Smallest driver value in the group.'
+    - name: max_value
+      description: 'Largest driver value in the group.'
