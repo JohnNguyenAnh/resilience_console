@@ -51,3 +51,39 @@ unit_tests:
         - {account_id: 3, month: '2025-03', month_number: 3, months_from_end: 3, is_lean_month: false, was_overdrawn: false}
         - {account_id: 3, month: '2025-04', month_number: 4, months_from_end: 2, is_lean_month: false, was_overdrawn: true}
         - {account_id: 3, month: '2025-05', month_number: 5, months_from_end: 1, is_lean_month: true, was_overdrawn: false}
+
+  - name: profile_flag_boundaries
+    description: >
+      is_pensioner = pension_income_share > 0.30 and is_balance_sliding = balance_vs_12m_peak < 0.50, both
+      strict. Two months of 100 money in each; pension 30 / 30.01 / 29.99 a month gives a share of exactly 0.3
+      (60/200 is the double 0.3), just above, just below. Balance peaks at 100 and ends at 50 / 50.01 / 49.99,
+      a ratio of exactly 0.5, just above, just below. Exactly on the threshold raises neither flag.
+    model: mart_customer_profile
+    given:
+      - input: ref('config_thresholds')
+        rows:
+          - {threshold_name: pensioner_income_share, threshold_value: 0.3}
+          - {threshold_name: balance_slide_ratio, threshold_value: 0.5}
+          - {threshold_name: volatile_income_cv, threshold_value: 0.45}
+          - {threshold_name: short_history_months, threshold_value: 18.0}
+      - input: ref('dim_account')
+        rows:
+          - {account_id: 1}
+          - {account_id: 2}
+          - {account_id: 3}
+      - input: ref('fact_account_month')
+        rows:
+          # account 1: exactly on both thresholds
+          - {account_id: 1, month: '2025-11', months_from_end: 2, money_in: 100.0, pension_in: 30.0, avg_daily_balance: 100.0}
+          - {account_id: 1, month: '2025-12', months_from_end: 1, money_in: 100.0, pension_in: 30.0, avg_daily_balance: 50.0}
+          # account 2: just above both
+          - {account_id: 2, month: '2025-11', months_from_end: 2, money_in: 100.0, pension_in: 30.01, avg_daily_balance: 100.0}
+          - {account_id: 2, month: '2025-12', months_from_end: 1, money_in: 100.0, pension_in: 30.01, avg_daily_balance: 50.01}
+          # account 3: just below both
+          - {account_id: 3, month: '2025-11', months_from_end: 2, money_in: 100.0, pension_in: 29.99, avg_daily_balance: 100.0}
+          - {account_id: 3, month: '2025-12', months_from_end: 1, money_in: 100.0, pension_in: 29.99, avg_daily_balance: 49.99}
+    expect:
+      rows:
+        - {account_id: 1, is_pensioner: false, is_balance_sliding: false}
+        - {account_id: 2, is_pensioner: true,  is_balance_sliding: false}
+        - {account_id: 3, is_pensioner: false, is_balance_sliding: true}

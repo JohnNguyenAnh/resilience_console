@@ -39,6 +39,7 @@ MART_KEYS = {
     "dim_district": ["district_id"],
     "dim_account": ["account_id"],
     "fact_account_month": ["account_id", "month"],  # all 185,326 rows
+    "mart_customer_profile": ["account_id"],         # all 4,500 accounts, every column within 1e-6
 }
 
 
@@ -64,6 +65,38 @@ def test_mart_docs_persisted(con, table):
     table_comment = pg_frame("select obj_description(%s::regclass, 'pg_class') as c", (f"marts.{table}",))["c"][0]
     assert table_comment == con.execute("select comment from duckdb_tables() where schema_name = 'marts' "
                                         "and table_name = ?", [table]).fetchone()[0]
+
+
+# ── Judge numbers: Postgres vs the independent oracle ───────────────────────
+JUDGE_COLUMNS = ["typical_income", "typical_fixed_costs", "typical_spending",
+                 "typical_household_bills", "buffer", "running_loan_payment"]
+
+
+def test_profile_parity_postgres(data_dir):
+    """I, F, S, H, B, P from the Postgres mart equal tangerine.judge_reference within 0.01, for all 4,500."""
+    from tangerine import judge_reference
+
+    oracle = judge_reference.judge_numbers(data_dir).sort_index()
+    got = pg_frame("select * from marts.mart_customer_profile").set_index("account_id").sort_index()
+    assert len(got) == 4500 and got.index.equals(oracle.index)
+    for column in JUDGE_COLUMNS:
+        diff = (got[column].astype(float) - oracle[column]).abs()
+        worst = diff.idxmax()
+        assert diff.max() < 0.01, (f"{column}: worst account {worst} Postgres={got.at[worst, column]} "
+                                   f"oracle={oracle.at[worst, column]}")
+
+
+def test_even_month_median(con):
+    """Review Focus 1: on an even month count the median is the mean of the two middle months. For 20 such
+    accounts, Postgres percentile_cont(0.5) gives the same I as DuckDB median() within 1e-9."""
+    want = duck(con, "select account_id, typical_income from marts.mart_customer_profile "
+                     "where months_of_history % 2 = 0 order by account_id limit 20").set_index("account_id")
+    assert len(want) == 20
+    got = pg_frame("select account_id, typical_income from marts.mart_customer_profile "
+                   "where account_id = any(%s)", (want.index.tolist(),)).set_index("account_id")
+    for account in want.index:
+        a, b = want.at[account, "typical_income"], float(got.at[account, "typical_income"])
+        assert abs(a - b) < 1e-9, f"account {account}: DuckDB {a!r} Postgres {b!r}"
 
 
 # ── dbt unit tests (hand-made rows, boundary cases) ──────────────────────────

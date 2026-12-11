@@ -139,3 +139,89 @@ models:
     - unique:
         arguments:
           column_name: (account_id::text || ' ' || month)
+  - name: mart_customer_profile
+    description: 'One row per account: the judges'' numbers (I, F, S, H, B, P), our context numbers, risk features and flags. The engine reads only this table.'
+    columns:
+    - name: account_id
+      description: Bank account ID.
+      data_tests:
+      - unique
+      - not_null
+    - name: typical_income
+      description: JUDGE I — typical monthly money in = median of money_in over all months (quiet months included). CAD/month.
+    - name: typical_fixed_costs
+      description: JUDGE F — typical fixed costs = median of (household_bills + insurance + loan_payments). Shown only, not used in runway. CAD/month.
+    - name: typical_spending
+      description: JUDGE S — typical monthly spending = median of money_out. CAD/month.
+    - name: typical_household_bills
+      description: JUDGE H — typical household bills = median of household_bills. Rent / utility shocks scale this. CAD/month.
+    - name: buffer
+      description: JUDGE B — savings buffer = mean of avg_daily_balance over the account's last 6 months. CAD.
+    - name: running_loan_payment
+      description: 'JUDGE P — loan monthly payment if the loan is still running at the build''s reference date (end of 2025 for the full build: status C or D), else 0. CAD/month.'
+    - name: typical_discretionary_spending
+      description: 'OURS (D) — median of cash withdrawals + card withdrawals + unlabelled transfers out: the spending a customer could cut. CAD/month.'
+    - name: lean_month_income_p25
+      description: OURS — income in a lean month = 25th percentile of the account's own monthly money_in. Used by the stress runway. CAD/month.
+    - name: typical_monthly_surplus
+      description: typical_income - typical_spending. Positive = saves money in a typical month. CAD/month.
+    - name: buffer_months_of_spending
+      description: 'buffer / typical_spending: how many typical months of spending the buffer covers. NULL if spending is 0.'
+    - name: months_of_history
+      description: Number of months of data for the account (12-72).
+    - name: first_month
+      description: First month with data, YYYY-MM.
+    - name: last_month
+      description: Last month with data, YYYY-MM.
+    - name: income_volatility_cv
+      description: 'How unsteady income is: standard deviation / mean of monthly money_in. 0 = same every month. NULL if income is always 0.'
+    - name: lean_month_share
+      description: Share of months where money_in was below 55% of the typical income (0-1).
+    - name: pension_income_share
+      description: Share of all money in that came from pensions (0-1).
+    - name: cash_income_share
+      description: Share of all money in that came as cash deposits (0-1).
+    - name: ever_overdrawn
+      description: True if any day in the history ended below zero.
+    - name: total_days_overdrawn
+      description: Total days in the history that ended below zero.
+    - name: days_overdrawn_last_6_months
+      description: Days below zero in the last 6 months.
+    - name: balance_vs_12m_peak
+      description: Last month's average balance divided by the highest monthly average balance in the last 12 months (1 = at its peak, 0.3 = down 70%).
+    - name: owner_age_years
+      description: Owner age in whole years on the build's reference date (2025-12-31 for the full build).
+    - name: owner_gender
+      description: Owner gender (M / F).
+    - name: branch_region
+      description: Region of the branch.
+    - name: has_card
+      description: True if anyone on the account holds a card.
+    - name: best_card_type
+      description: gold > classic > junior, or none.
+    - name: has_loan
+      description: True if the account ever took a loan.
+    - name: loan_status
+      description: A repaid, B defaulted, C running OK, D running in debt; NULL if no loan, and NULL in a point-in-time build (only known at the end of the data).
+    - name: loan_monthly_payment
+      description: Loan monthly payment whatever the status, CAD. NULL if no loan.
+    - name: loan_end_date
+      description: Date the loan ends (start + duration). NULL if no loan.
+    - name: is_volatile_income
+      description: FLAG — income_volatility_cv above the volatile_income_cv threshold (0.45, top quartile).
+    - name: is_pensioner
+      description: FLAG — more than 30% of income from pensions. A job-loss / EI shock may not apply.
+    - name: has_overdraft_history
+      description: FLAG — has been below zero at least once.
+    - name: is_balance_sliding
+      description: 'FLAG — balance_vs_12m_peak below 0.50: savings are draining.'
+    - name: has_loan_in_debt
+      description: FLAG — loan status D (running, client in debt).
+    - name: has_short_history
+      description: FLAG — fewer than 18 months of data; medians are less reliable.
+    - name: is_stale_account
+      description: FLAG — data ends before the build's last month (2025-12 for the full build), so the buffer is older than the others.
+    - name: has_negative_buffer
+      description: 'FLAG — buffer is 0 or below: runway is 0 under any shock.'
+    - name: has_zero_income
+      description: FLAG — typical income is 0 (dormant or irregular account).
