@@ -1,0 +1,53 @@
+version: 2
+
+# dbt unit tests: run the real model SQL on hand-made input rows (no real data) and compare the output.
+# They run with `dbt build` (and `dbt test --select test_type:unit`).
+
+unit_tests:
+  - name: lean_month_threshold_boundary
+    description: >
+      is_lean_month = money_in < lean_month_income_ratio * median(money_in). With a median of 64,
+      0.55 * 64 is exactly the double 35.2, so the "equal" month is truly equal to the threshold and must
+      NOT be lean (strict <); 35.21 is above (not lean); 35.19 is below (lean). The 64 months are never lean.
+    model: fact_account_month
+    given:
+      - input: ref('config_thresholds')
+        rows:
+          - {threshold_name: lean_month_income_ratio, threshold_value: 0.55}
+      - input: ref('stg_monthly_summary')
+        rows:
+          # account 1: one month exactly at the threshold
+          - {account_id: 1, month: '2025-01', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 1, month: '2025-02', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 1, month: '2025-03', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 1, month: '2025-04', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 1, month: '2025-05', money_in: 35.2, days_below_zero: 0}
+          # account 2: just above
+          - {account_id: 2, month: '2025-01', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-02', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-03', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-04', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-05', money_in: 35.21, days_below_zero: 0}
+          # account 3: just below
+          - {account_id: 3, month: '2025-01', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 3, month: '2025-02', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 3, month: '2025-03', money_in: 64.0, days_below_zero: 0}
+          - {account_id: 3, month: '2025-04', money_in: 64.0, days_below_zero: 2}
+          - {account_id: 3, month: '2025-05', money_in: 35.19, days_below_zero: 0}
+    expect:
+      rows:
+        - {account_id: 1, month: '2025-01', month_number: 1, months_from_end: 5, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 1, month: '2025-02', month_number: 2, months_from_end: 4, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 1, month: '2025-03', month_number: 3, months_from_end: 3, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 1, month: '2025-04', month_number: 4, months_from_end: 2, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 1, month: '2025-05', month_number: 5, months_from_end: 1, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 2, month: '2025-01', month_number: 1, months_from_end: 5, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 2, month: '2025-02', month_number: 2, months_from_end: 4, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 2, month: '2025-03', month_number: 3, months_from_end: 3, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 2, month: '2025-04', month_number: 4, months_from_end: 2, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 2, month: '2025-05', month_number: 5, months_from_end: 1, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 3, month: '2025-01', month_number: 1, months_from_end: 5, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 3, month: '2025-02', month_number: 2, months_from_end: 4, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 3, month: '2025-03', month_number: 3, months_from_end: 3, is_lean_month: false, was_overdrawn: false}
+        - {account_id: 3, month: '2025-04', month_number: 4, months_from_end: 2, is_lean_month: false, was_overdrawn: true}
+        - {account_id: 3, month: '2025-05', month_number: 5, months_from_end: 1, is_lean_month: true, was_overdrawn: false}

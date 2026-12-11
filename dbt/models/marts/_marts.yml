@@ -78,3 +78,64 @@ models:
       description: True if the loan is running at the build's reference date (start <= date < start + duration); for the full build this equals status C or D.
     - name: loan_is_defaulted
       description: True if the loan defaulted (status B or D). NULL in a point-in-time build.
+  - name: fact_account_month
+    description: One row per account per month, from the first to the last transaction month (quiet months included). All money in CAD.
+    columns:
+    - name: account_id
+      description: Bank account ID.
+    - name: month
+      description: Calendar month as text, YYYY-MM.
+    - name: month_date
+      description: First day of the month, as a date.
+    - name: money_in
+      description: Total money in this month = cash_deposits + transfers_in + pension_in + interest_in.
+    - name: money_out
+      description: Total money out this month = household_bills + insurance + loan_payments + bank_fees + cash_withdrawals_genuine + card_withdrawals + transfers_out_other.
+    - name: cash_deposits
+      description: Cash paid into the account.
+    - name: transfers_in
+      description: Transfers in from other banks (pensions excluded).
+    - name: pension_in
+      description: Pension payments received.
+    - name: interest_in
+      description: Interest credited by the bank.
+    - name: household_bills
+      description: Household bills paid (rent, utilities).
+    - name: insurance
+      description: Insurance payments.
+    - name: loan_payments
+      description: Loan repayments.
+    - name: bank_fees
+      description: Statement fees and penalty interest.
+    - name: cash_withdrawals_genuine
+      description: Cash taken out.
+    - name: card_withdrawals
+      description: Card withdrawals / payments.
+    - name: transfers_out_other
+      description: Unlabelled transfers out to other banks.
+    - name: month_end_balance
+      description: Balance at the end of the last day of the month.
+    - name: min_balance
+      description: Lowest end-of-day balance in the month.
+    - name: avg_daily_balance
+      description: Average end-of-day balance in the month (the buffer B uses this).
+    - name: days_below_zero
+      description: Days in the month that ended with a negative balance.
+    - name: fixed_costs
+      description: household_bills + insurance + loan_payments (the monthly part of the judges' F).
+    - name: discretionary_spending
+      description: cash_withdrawals_genuine + card_withdrawals + transfers_out_other — spending a customer could cut.
+    - name: net_cash_flow
+      description: money_in - money_out. Negative = the month ate into savings.
+    - name: month_number
+      description: 1 for the account's first month, 2 for the second, ...
+    - name: months_from_end
+      description: 1 for the account's last month, 2 for the one before, ... (B = mean of avg_daily_balance where this is 1-6).
+    - name: is_lean_month
+      description: True if money_in is below 55% of the account's own typical (median) income — what a month on EI would look like.
+    - name: was_overdrawn
+      description: True if at least one day this month ended below zero.
+    data_tests:
+    - unique:
+        arguments:
+          column_name: (account_id::text || ' ' || month)

@@ -38,6 +38,7 @@ def test_thresholds_seed_types_are_declared():
 MART_KEYS = {
     "dim_district": ["district_id"],
     "dim_account": ["account_id"],
+    "fact_account_month": ["account_id", "month"],  # all 185,326 rows
 }
 
 
@@ -63,3 +64,11 @@ def test_mart_docs_persisted(con, table):
     table_comment = pg_frame("select obj_description(%s::regclass, 'pg_class') as c", (f"marts.{table}",))["c"][0]
     assert table_comment == con.execute("select comment from duckdb_tables() where schema_name = 'marts' "
                                         "and table_name = ?", [table]).fetchone()[0]
+
+
+# ── dbt unit tests (hand-made rows, boundary cases) ──────────────────────────
+def test_dbt_unit_tests_pass():
+    """Runs every dbt unit test (dbt/models/marts/_unit_tests.yml); dbt prints expected vs actual on failure."""
+    from tangerine import dbt_run
+
+    assert dbt_run.run(["test", "--select", "test_type:unit"]), "a dbt unit test failed: see the dbt output above"
