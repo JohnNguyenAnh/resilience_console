@@ -247,3 +247,55 @@ models:
       description: OURS — judge formula but income = a lean month (25th percentile of own money_in).
     - name: stress_runway_job_loss_ei55
       description: 'OURS — stress runway with EI: income = 0.55 x lean-month income.'
+  - name: mart_loan_preloan
+    description: 'One row per loan, with features computed ONLY from the months before the loan was granted (leakage-free). Used for all default analysis.'
+    columns:
+    - name: loan_id
+      description: 'Loan ID.'
+      data_tests:
+      - unique
+      - not_null
+    - name: account_id
+      description: 'Account that took the loan.'
+    - name: loan_start_month
+      description: 'Month the loan was granted, YYYY-MM. Features use months strictly before this.'
+    - name: loan_status
+      description: 'A repaid, B defaulted, C running OK, D running in debt.'
+    - name: is_defaulted
+      description: 'Outcome: True if status B or D.'
+    - name: monthly_payment
+      description: 'Loan monthly payment, CAD.'
+    - name: loan_amount
+      description: 'Loan size, CAD.'
+    - name: duration_months
+      description: 'Loan length in months.'
+    - name: pre_loan_months
+      description: 'Months of history before the loan (3-23).'
+    - name: pre_loan_typical_income
+      description: 'Median money_in before the loan, CAD/month.'
+    - name: pre_loan_typical_spending
+      description: 'Median money_out before the loan, CAD/month.'
+    - name: pre_loan_lean_month_income_p25
+      description: '25th-percentile money_in before the loan (a lean month), CAD/month.'
+    - name: pre_loan_avg_balance
+      description: 'Mean avg_daily_balance over all months before the loan, CAD.'
+    - name: pre_loan_buffer_last_6_months
+      description: 'Judge-style buffer before the loan: mean avg_daily_balance over the last 6 pre-loan months, CAD.'
+    - name: pre_loan_lowest_balance
+      description: 'Lowest end-of-day balance before the loan, CAD.'
+    - name: pre_loan_days_overdrawn
+      description: 'Days below zero before the loan.'
+    - name: pre_loan_was_overdrawn
+      description: 'True if the account went below zero at least once before the loan.'
+    - name: pre_loan_income_cv
+      description: 'Income volatility before the loan: std / mean of monthly money_in.'
+    - name: payment_to_income
+      description: 'Loan payment / pre-loan typical income. 0.2 = the payment eats 20% of a typical month.'
+    - name: buffer_months
+      description: 'Pre-loan average balance / pre-loan typical spending: months of spending the savings covered.'
+    - name: judge_runway_with_loan
+      description: 'Judge runway formula on pre-loan data with the loan payment added to spending. 120 = no shortfall.'
+    - name: judge_ei55_runway_with_loan
+      description: 'Same, with income = 0.55 x pre-loan typical income (job loss with EI).'
+    - name: stress_runway_with_loan
+      description: 'OURS — same formula with income = pre-loan lean month (25th percentile). Lower = riskier.'

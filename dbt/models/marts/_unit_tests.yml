@@ -87,3 +87,37 @@ unit_tests:
         - {account_id: 1, is_pensioner: false, is_balance_sliding: false}
         - {account_id: 2, is_pensioner: true,  is_balance_sliding: false}
         - {account_id: 3, is_pensioner: false, is_balance_sliding: true}
+
+  - name: loan_preloan_uses_only_months_before_the_loan
+    description: >
+      Pre-loan features use months strictly before loan_start_month (no leakage), and the buffer averages only
+      the last 6 of them. Account 1 (loan from 2025-04): only 2025-02 and 2025-03 count, so I = median(10, 20)
+      = 15 (even count); the loan month itself and later months (1000 in, balance 9999) must not leak in.
+      Spending 5 + payment 10 - income 15 = gap exactly 0: no shortfall, capped at 120.
+      Account 2 (loan from 2025-08): 7 pre-loan months; the oldest (balance 800) is outside the 6-month
+      buffer (100) but inside the all-months average ((800 + 6 x 100) / 7 = 200). Gap 40 + 30 - 50 = 20,
+      runway 100 / 20 = 5.0.
+    model: mart_loan_preloan
+    given:
+      - input: ref('stg_loans')
+        rows:
+          - {loan_id: 11, account_id: 1, loan_start_month: '2025-04', monthly_payment: 10.0}
+          - {loan_id: 12, account_id: 2, loan_start_month: '2025-08', monthly_payment: 30.0}
+      - input: ref('fact_account_month')
+        rows:
+          - {account_id: 1, month: '2025-02', money_in: 10.0,   money_out: 5.0,  avg_daily_balance: 100.0,  min_balance: 50.0, days_below_zero: 0}
+          - {account_id: 1, month: '2025-03', money_in: 20.0,   money_out: 5.0,  avg_daily_balance: 100.0,  min_balance: 50.0, days_below_zero: 0}
+          - {account_id: 1, month: '2025-04', money_in: 1000.0, money_out: 5.0,  avg_daily_balance: 9999.0, min_balance: -1.0, days_below_zero: 3}
+          - {account_id: 1, month: '2025-05', money_in: 1000.0, money_out: 5.0,  avg_daily_balance: 9999.0, min_balance: -1.0, days_below_zero: 3}
+          - {account_id: 2, month: '2025-01', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 800.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-02', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 100.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-03', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 100.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-04', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 100.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-05', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 100.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-06', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 100.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-07', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 100.0,  min_balance: 10.0, days_below_zero: 0}
+          - {account_id: 2, month: '2025-08', money_in: 50.0,   money_out: 40.0, avg_daily_balance: 9999.0, min_balance: -1.0, days_below_zero: 3}
+    expect:
+      rows:
+        - {loan_id: 11, pre_loan_months: 2, pre_loan_typical_income: 15.0, pre_loan_avg_balance: 100.0, pre_loan_buffer_last_6_months: 100.0, pre_loan_was_overdrawn: false, judge_runway_with_loan: 120.0}
+        - {loan_id: 12, pre_loan_months: 7, pre_loan_typical_income: 50.0, pre_loan_avg_balance: 200.0, pre_loan_buffer_last_6_months: 100.0, pre_loan_was_overdrawn: false, judge_runway_with_loan: 5.0}
