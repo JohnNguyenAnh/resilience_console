@@ -30,3 +30,51 @@ models:
       description: Number of crimes committed in 2022. NULL for district 69.
     - name: crimes_2023
       description: Number of crimes committed in 2023.
+  - name: dim_account
+    description: 'One row per account: branch, owner, card and loan details.'
+    columns:
+    - name: account_id
+      description: Bank account ID — the ID a judge picks in the live demo.
+      data_tests:
+      - unique
+      - not_null
+    - name: branch_district_id
+      description: District of the branch that holds the account.
+    - name: branch_region
+      description: Region of the branch (8 regions).
+    - name: account_opened_date
+      description: Date the account was opened.
+    - name: statement_frequency
+      description: How often statements are issued.
+    - name: owner_client_id
+      description: Client ID of the account owner.
+    - name: owner_gender
+      description: Owner gender (M / F).
+    - name: owner_age_years
+      description: Owner age in whole years on the build's reference date (2025-12-31 for the full build).
+    - name: n_account_users
+      description: Number of people linked to the account (owner + authorized users).
+    - name: has_card
+      description: True if anyone on the account holds a card.
+    - name: best_card_type
+      description: 'Best card on the account: gold > classic > junior, or none.'
+    - name: has_loan
+      description: True if the account ever took a loan (max one loan per account).
+    - name: loan_id
+      description: Loan ID, NULL if no loan.
+    - name: loan_status
+      description: A = finished, repaid; B = finished, defaulted; C = running, OK; D = running, in debt. NULL in a point-in-time build (only known at the end of the data).
+    - name: loan_status_meaning
+      description: Plain-English loan status.
+    - name: loan_amount
+      description: Loan size, CAD.
+    - name: loan_monthly_payment
+      description: Loan monthly payment, CAD (whatever the loan status).
+    - name: loan_start_date
+      description: Date the loan was granted.
+    - name: loan_end_date
+      description: Loan start date + duration.
+    - name: loan_is_running
+      description: True if the loan is running at the build's reference date (start <= date < start + duration); for the full build this equals status C or D.
+    - name: loan_is_defaulted
+      description: True if the loan defaulted (status B or D). NULL in a point-in-time build.

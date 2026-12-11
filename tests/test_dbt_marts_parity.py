@@ -37,6 +37,7 @@ def test_thresholds_seed_types_are_declared():
 # table -> key columns. Each mart is added here in the commit that ports it.
 MART_KEYS = {
     "dim_district": ["district_id"],
+    "dim_account": ["account_id"],
 }
 
 
