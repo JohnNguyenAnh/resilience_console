@@ -60,6 +60,11 @@ create schema staging authorization transform_role;
 create schema marts authorization transform_role;
 create schema app;  -- owned by the superuser; no grants until Phase 4
 
+-- dbt unit tests build their input fixtures as temp tables; only the transform role needs this.
+do $$ begin
+    execute format('grant temporary on database %I to transform_role', current_database());
+end $$;
+
 -- transform reads raw, including tables the loader creates later
 grant usage on schema raw to transform_role;
 alter default privileges for role ingest_role in schema raw grant select on tables to transform_role;

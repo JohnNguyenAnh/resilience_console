@@ -87,3 +87,12 @@ def test_nobody_but_the_superuser_uses_schema_app():
     for role in ("ingest", "transform", "app", "analyst"):
         with connect(role) as con, pytest.raises(errors.InsufficientPrivilege):
             con.execute("create table app.x (i int)")
+
+
+def test_only_transform_creates_temp_tables():
+    """dbt unit tests build their fixtures as temp tables; no other role needs TEMPORARY."""
+    with connect("transform") as con:
+        con.execute("create temp table temp_probe (i int)")
+    for role in ("ingest", "app", "analyst"):
+        with connect(role) as con, pytest.raises(errors.InsufficientPrivilege):
+            con.execute("create temp table temp_probe (i int)")
