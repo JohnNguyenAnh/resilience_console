@@ -53,7 +53,7 @@ def test_mart_matches_duckdb_every_row(con, table):
     assert not problems, f"{table}:\n" + "\n".join(problems)
 
 
-@pytest.mark.parametrize("table", list(MART_KEYS))
+@pytest.mark.parametrize("table", [*MART_KEYS, "mart_shock_runways"])
 def test_mart_docs_persisted(con, table):
     """Table and column descriptions reach Postgres (persist_docs), the same text as DuckDB's comments."""
     want = dict(con.execute("select column_name, comment from duckdb_columns() "
@@ -97,6 +97,57 @@ def test_even_month_median(con):
     for account in want.index:
         a, b = want.at[account, "typical_income"], float(got.at[account, "typical_income"])
         assert abs(a - b) < 1e-9, f"account {account}: DuckDB {a!r} Postgres {b!r}"
+
+
+# ── Shock runways: the judge_runway macro on every account ───────────────────
+RUNWAY_COLUMNS = ["runway_no_shock", "runway_job_loss_ei55", "runway_bills_up_15", "runway_furnace_1_month",
+                  "runway_job_loss_plus_bills", "stress_runway_no_shock", "stress_runway_job_loss_ei55"]
+ORACLE_TWISTS = {"no_shock": "runway_no_shock", "job_loss_ei55": "runway_job_loss_ei55",
+                 "bills_up_15": "runway_bills_up_15", "furnace_1_month": "runway_furnace_1_month",
+                 "job_loss_plus_bills": "runway_job_loss_plus_bills"}
+
+
+def runway_differences(want, got, columns):
+    """Compare two runway frames (index account_id) column by column.
+
+    Returns {column: (null_pattern_mismatches, [(account, want, got), ...] for every differing value)}.
+    """
+    out = {}
+    for column in columns:
+        a, b = want[column].astype(float), got[column].astype(float)
+        null_bad = list(a.index[a.isna() != b.isna()])
+        both = a.notna() & b.notna()
+        diff = [(acc, a[acc], b[acc]) for acc in a.index[both & (a != b)]]
+        out[column] = (null_bad, diff)
+    return out
+
+
+def assert_runways_close(differences, total):
+    """Null pattern exact, >= 99.9% identical, the rest within one 0.1 rounding step. Prints every difference."""
+    for column, (null_bad, diff) in differences.items():
+        for account, a, b in diff:
+            print(f"{column}: account {account} reference {a} Postgres {b}")
+        assert not null_bad, f"{column}: no-shortfall (NULL) pattern differs for accounts {null_bad[:20]}"
+        assert all(abs(a - b) <= 0.1 + 1e-9 for _, a, b in diff), f"{column}: a difference larger than 0.1"
+        assert len(diff) / total <= 0.001, f"{column}: {len(diff)} of {total} differ (more than 0.1%)"
+
+
+def test_shock_runways_vs_duckdb(con):
+    """Review Focus 2: all 4,500 accounts x 7 runway columns, Postgres vs the DuckDB mart."""
+    want = duck(con, "select * from marts.mart_shock_runways").set_index("account_id").sort_index()
+    got = pg_frame("select * from marts.mart_shock_runways").set_index("account_id").sort_index()
+    assert sorted(got.columns) == sorted(want.columns) and got.index.equals(want.index) and len(got) == 4500
+    assert_runways_close(runway_differences(want, got, RUNWAY_COLUMNS), len(want))
+
+
+def test_shock_runways_vs_oracle(data_dir):
+    """The five judge twists in Postgres vs tangerine.judge_reference, on every account."""
+    from tangerine import judge_reference
+
+    ref = judge_reference.twist_runways(data_dir).sort_index().rename(columns=ORACLE_TWISTS)
+    got = pg_frame("select * from marts.mart_shock_runways").set_index("account_id").sort_index()
+    assert got.index.equals(ref.index)
+    assert_runways_close(runway_differences(ref, got, list(ORACLE_TWISTS.values())), len(ref))
 
 
 # ── dbt unit tests (hand-made rows, boundary cases) ──────────────────────────

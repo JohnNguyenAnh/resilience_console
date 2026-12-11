@@ -225,3 +225,25 @@ models:
       description: 'FLAG — buffer is 0 or below: runway is 0 under any shock.'
     - name: has_zero_income
       description: FLAG — typical income is 0 (dormant or irregular account).
+  - name: mart_shock_runways
+    description: Months of runway per account under the judges' example twists (judge formula) and our stress-adjusted version. NULL = no shortfall (120+).
+    columns:
+    - name: account_id
+      description: Bank account ID.
+      data_tests:
+      - unique
+      - not_null
+    - name: runway_no_shock
+      description: 'JUDGE runway with no shock: buffer / (S - I). NULL = no shortfall (120+).'
+    - name: runway_job_loss_ei55
+      description: 'JUDGE runway, job loss with EI at 55%: income = 0.55 x I.'
+    - name: runway_bills_up_15
+      description: 'JUDGE runway, household bills +15%: spending = S + 0.15 x H.'
+    - name: runway_furnace_1_month
+      description: 'JUDGE runway, surprise repair costing one month of spending: one-off cost = S.'
+    - name: runway_job_loss_plus_bills
+      description: JUDGE runway, job loss (EI 55%) and bills +15% in the same month.
+    - name: stress_runway_no_shock
+      description: OURS — judge formula but income = a lean month (25th percentile of own money_in).
+    - name: stress_runway_job_loss_ei55
+      description: 'OURS — stress runway with EI: income = 0.55 x lean-month income.'
