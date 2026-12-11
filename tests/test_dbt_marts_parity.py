@@ -4,6 +4,9 @@ Needs the CSVs, the DuckDB warehouse, the running Postgres, and a dbt build:
     python -m tangerine.ingest.load_raw && python -m tangerine.dbt_run seed && python -m tangerine.dbt_run build
 Every comparison here is on EVERY row, not a sample.
 """
+import math
+
+import pandas as pd
 import pytest
 
 from tests.pg_compare import mismatches, pg_frame
@@ -122,14 +125,56 @@ def runway_differences(want, got, columns):
     return out
 
 
-def assert_runways_close(differences, total):
-    """Null pattern exact, >= 99.9% identical, the rest within one 0.1 rounding step. Prints every difference."""
+RUNWAY_INPUTS = ["buffer", "typical_income", "typical_spending", "typical_household_bills", "lean_month_income_p25"]
+
+
+def unrounded_runways(profile):
+    """buffer_left / gap before rounding, per account and runway column (the same inputs as the mart)."""
+    b, i, s = profile["buffer"], profile["typical_income"], profile["typical_spending"]
+    h, il = profile["typical_household_bills"], profile["lean_month_income_p25"]
+    inputs = {
+        "runway_no_shock": (b, s - i),
+        "runway_job_loss_ei55": (b, s - 0.55 * i),
+        "runway_bills_up_15": (b, (s + 0.15 * h) - i),
+        "runway_furnace_1_month": (b - s, s - i),
+        "runway_job_loss_plus_bills": (b, (s + 0.15 * h) - 0.55 * i),
+        "stress_runway_no_shock": (b, s - il),
+        "stress_runway_job_loss_ei55": (b, s - 0.55 * il),
+    }
+    return pd.DataFrame({column: left / gap for column, (left, gap) in inputs.items()})
+
+
+def on_rounding_edge(ratio: float) -> bool:
+    """True if ratio * 10 sits on a .5 (within float noise): where the two engines may round one step apart."""
+    x = ratio * 10
+    return abs(x - math.floor(x) - 0.5) < 1e-9
+
+
+def assert_runways_close(differences, total, unrounded):
+    """Null pattern exact; >= 99.9% identical; every other value must be exactly one 0.1 step away AND its
+    unrounded value must sit on a .x5 rounding edge (the only known engine difference). Prints every difference."""
     for column, (null_bad, diff) in differences.items():
-        for account, a, b in diff:
-            print(f"{column}: account {account} reference {a} Postgres {b}")
         assert not null_bad, f"{column}: no-shortfall (NULL) pattern differs for accounts {null_bad[:20]}"
-        assert all(abs(a - b) <= 0.1 + 1e-9 for _, a, b in diff), f"{column}: a difference larger than 0.1"
+        for account, a, b in diff:
+            ratio = float(unrounded.at[account, column])
+            print(f"{column}: account {account} reference {a} Postgres {b} unrounded {ratio!r}")
+            assert abs(abs(a - b) - 0.1) < 1e-9 and on_rounding_edge(ratio), (
+                f"{column}: account {account} reference {a} Postgres {b}: unrounded {ratio!r} "
+                "is not a .x5 rounding edge, so this is not the known rounding difference")
         assert len(diff) / total <= 0.001, f"{column}: {len(diff)} of {total} differ (more than 0.1%)"
+
+
+def test_tolerance_accepts_a_rounding_edge_difference():
+    """1.15 is stored as 1.1499999999999999: DuckDB rounds to 1.1, Postgres to 1.2. That is the one allowed cause."""
+    unrounded = pd.DataFrame({"runway_no_shock": [1.15]}, index=[1])
+    assert_runways_close({"runway_no_shock": ([], [(1, 1.1, 1.2)])}, 10_000, unrounded)
+
+
+def test_tolerance_rejects_an_unexplained_difference():
+    """A 0.1 difference on a value that is NOT on a .x5 edge (1.13) is a port bug, even though it is small."""
+    unrounded = pd.DataFrame({"runway_no_shock": [1.13]}, index=[1])
+    with pytest.raises(AssertionError, match="not a .x5 rounding edge"):
+        assert_runways_close({"runway_no_shock": ([], [(1, 1.1, 1.2)])}, 10_000, unrounded)
 
 
 def test_shock_runways_vs_duckdb(con):
@@ -137,7 +182,9 @@ def test_shock_runways_vs_duckdb(con):
     want = duck(con, "select * from marts.mart_shock_runways").set_index("account_id").sort_index()
     got = pg_frame("select * from marts.mart_shock_runways").set_index("account_id").sort_index()
     assert sorted(got.columns) == sorted(want.columns) and got.index.equals(want.index) and len(got) == 4500
-    assert_runways_close(runway_differences(want, got, RUNWAY_COLUMNS), len(want))
+    unrounded = unrounded_runways(pg_frame(f"select account_id, {', '.join(RUNWAY_INPUTS)} "
+                                           "from marts.mart_customer_profile").set_index("account_id").astype(float))
+    assert_runways_close(runway_differences(want, got, RUNWAY_COLUMNS), len(want), unrounded)
 
 
 def test_shock_runways_vs_oracle(data_dir):
@@ -147,7 +194,10 @@ def test_shock_runways_vs_oracle(data_dir):
     ref = judge_reference.twist_runways(data_dir).sort_index().rename(columns=ORACLE_TWISTS)
     got = pg_frame("select * from marts.mart_shock_runways").set_index("account_id").sort_index()
     assert got.index.equals(ref.index)
-    assert_runways_close(runway_differences(ref, got, list(ORACLE_TWISTS.values())), len(ref))
+    # The oracle's own I, S, H, B; it has no lean-month income, which only the stress columns (not compared) use.
+    oracle_inputs = judge_reference.judge_numbers(data_dir).assign(lean_month_income_p25=float("nan"))
+    unrounded = unrounded_runways(oracle_inputs)
+    assert_runways_close(runway_differences(ref, got, list(ORACLE_TWISTS.values())), len(ref), unrounded)
 
 
 # ── dbt unit tests (hand-made rows, boundary cases) ──────────────────────────
