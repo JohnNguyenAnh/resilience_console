@@ -22,11 +22,25 @@ def export_env() -> None:
         os.environ.setdefault(key, value)
 
 
+def use_utf8_console() -> None:
+    """Print dbt's output as UTF-8. A failing unit test's diff marks changed cells with an arrow that the
+    Windows console code page (cp1252) cannot encode, so dbt's logger printed a Python traceback around it.
+
+    PYTHONIOENCODING is read only when Python starts, so it covers child processes; dbt runs in THIS process,
+    so stdout and stderr are also switched in place.
+    """
+    os.environ["PYTHONIOENCODING"] = "utf-8"
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def run(args: list[str]) -> bool:
     """Invoke dbt in-process with this project's folders; True if it succeeded."""
     from dbt.cli.main import dbtRunner  # imported here: only this command needs dbt
 
     export_env()
+    use_utf8_console()
     if args and not any(a in ("--project-dir", "--profiles-dir") for a in args):
         args = [*args, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     result = dbtRunner().invoke(args)
