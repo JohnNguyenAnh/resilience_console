@@ -375,3 +375,20 @@ models:
       description: 'Household bills + insurance + leasing + loan standing orders, CAD/month.'
     - name: committed_share_of_income
       description: 'committed_monthly_obligations / typical_income. 0.4 = 40% of a typical month is already spoken for. NULL if income is 0.'
+  - name: mart_findings
+    description: 'Every headline number in the pitch, one row per metric, with its sample size and the mart it came from.'
+    columns:
+    - name: finding_id
+      description: 'F1-F11 (F10, the AUC test, is computed in findings.py).'
+    - name: finding
+      description: 'The finding as a one-line takeaway.'
+    - name: metric
+      description: 'What exactly was measured.'
+    - name: value
+      description: 'The number. Shares are 0-1.'
+    - name: unit
+      description: 'Unit of value: share, accounts, loans, months, years, CAD.'
+    - name: n
+      description: 'Sample size behind the number.'
+    - name: source
+      description: 'Mart the number was computed from.'

@@ -22,6 +22,7 @@ ALL_MARTS = {
     "mart_balance_slide": ["account_id", "month"],
     "mart_balance_slide_summary": ["months_before_first_overdraft"],
     "mart_committed_obligations": ["account_id"],
+    "mart_findings": ["finding_id", "metric"],
 }
 # Columns that differ by design and are compared by type only.
 NOT_COMPARED = {}
@@ -39,6 +40,26 @@ def test_every_mart_matches_duckdb(con, table):
     assert len(got) == len(want), f"{table}: Postgres {len(got)} rows, DuckDB {len(want)}"
     problems = mismatches(want, got, keys)
     assert not problems, f"{table}:\n" + "\n".join(problems)
+
+
+# DuckDB type -> the Postgres type a faithful port gives. Value comparisons cannot see a type change
+# (4500 == 4500.0), and the app reads these columns, so types are checked on their own.
+SAME_TYPE = {"VARCHAR": "text", "DOUBLE": "double precision", "BIGINT": "bigint", "INTEGER": "integer",
+             "BOOLEAN": "boolean", "DATE": "date", "TIMESTAMP": "timestamp without time zone",
+             # DuckDB's sum(integer) is a 128-bit HUGEINT, which Postgres does not have; its sum(integer) is bigint.
+             "HUGEINT": "bigint"}
+
+
+@pytest.mark.parametrize("table", list(ALL_MARTS))
+def test_every_mart_has_the_same_column_types(con, table):
+    want = {c: SAME_TYPE.get(d, d) for c, d in con.execute(
+        "select column_name, data_type from duckdb_columns() where schema_name = 'marts' and table_name = ?",
+        [table]).fetchall()}
+    got = pg_frame("select column_name, data_type from information_schema.columns "
+                   "where table_schema = 'marts' and table_name = %s", (table,))
+    got = dict(zip(got["column_name"], got["data_type"]))
+    assert got == want, f"{table}: " + ", ".join(f"{c}: DuckDB {want.get(c)} Postgres {got.get(c)}"
+                                                 for c in sorted(set(want) | set(got)) if want.get(c) != got.get(c))
 
 
 @pytest.mark.parametrize("table", [t for t in ALL_MARTS if t != "config_thresholds"])

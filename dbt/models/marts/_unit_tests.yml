@@ -242,3 +242,66 @@ unit_tests:
         - {account_id: 1, n_standing_orders: 6, standing_order_household_bills: 150.0, standing_order_other: 500.0, committed_monthly_obligations: 385.0, committed_share_of_income: 0.385}
         - {account_id: 2, n_standing_orders: 1, standing_order_household_bills: 0.0,   standing_order_other: 0.0,   committed_monthly_obligations: 30.0,  committed_share_of_income: null}
         - {account_id: 3, n_standing_orders: 0, standing_order_household_bills: 0.0,   standing_order_other: 0.0,   committed_monthly_obligations: 0.0,   committed_share_of_income: 0.0}
+
+  - name: findings_thresholds
+    description: >
+      Six accounts on the edges of every threshold in the findings. F5: EI runways 0, 2.9, 3.0, 5.9, 6.0 and
+      no shortfall: = 0 counts 1, < 3 counts 2 (3.0 is not under 3), < 6 counts 4 (6.0 is not under 6), NULL
+      counts 1. F6: lean shares 0.2 (counts, >=), 0.19 (no), 0.21, 0.5, 0, 0: 3 of 6 = 0.5. F7: one pensioner and five others,
+      so odd-count medians: ages 70 / 40 and EI runways 0 / 5.9 (no shortfall counts as 120). F9: one region,
+      2 of the 5 accounts with a runway are under 3 = 0.4 (the NULL runway is left out of the average but in n).
+      F11: committed shares 0.5 (not > 0.5), 0.51, 0.49 and NULL: median 0.5 of 3, one account above half, of 4.
+      Loans, drivers and the balance slide are empty: F1 still reports a count of 0 and NULL rates (n = 0);
+      F2, F3 and F4 report nothing.
+    model: mart_findings
+    given:
+      - input: ref('mart_loan_preloan')
+        rows: []
+      - input: ref('mart_default_drivers')
+        rows: []
+      - input: ref('mart_balance_slide_summary')
+        rows: []
+      - input: ref('mart_shock_runways')
+        rows:
+          - {account_id: 1, runway_job_loss_ei55: 0.0,  runway_no_shock: 50.0}
+          - {account_id: 2, runway_job_loss_ei55: 2.9,  runway_no_shock: 50.0}
+          - {account_id: 3, runway_job_loss_ei55: 3.0,  runway_no_shock: 50.0}
+          - {account_id: 4, runway_job_loss_ei55: 5.9,  runway_no_shock: 50.0}
+          - {account_id: 5, runway_job_loss_ei55: 6.0,  runway_no_shock: 50.0}
+          - {account_id: 6, runway_job_loss_ei55: null, runway_no_shock: null}
+      - input: ref('mart_customer_profile')
+        rows:
+          - {account_id: 1, lean_month_share: 0.2,  is_pensioner: true,  owner_age_years: 70, has_card: false, typical_income: 100.0, buffer: 10.0, branch_region: R}
+          - {account_id: 2, lean_month_share: 0.19, is_pensioner: false, owner_age_years: 30, has_card: false, typical_income: 100.0, buffer: 10.0, branch_region: R}
+          - {account_id: 3, lean_month_share: 0.21, is_pensioner: false, owner_age_years: 40, has_card: false, typical_income: 100.0, buffer: 10.0, branch_region: R}
+          - {account_id: 4, lean_month_share: 0.5,  is_pensioner: false, owner_age_years: 50, has_card: false, typical_income: 100.0, buffer: 10.0, branch_region: R}
+          - {account_id: 5, lean_month_share: 0.0,  is_pensioner: false, owner_age_years: 60, has_card: false, typical_income: 100.0, buffer: 10.0, branch_region: R}
+          - {account_id: 6, lean_month_share: 0.0,  is_pensioner: false, owner_age_years: 20, has_card: false, typical_income: 100.0, buffer: 10.0, branch_region: R}
+      - input: ref('mart_committed_obligations')
+        rows:
+          - {account_id: 1, committed_share_of_income: 0.5}
+          - {account_id: 2, committed_share_of_income: 0.51}
+          - {account_id: 3, committed_share_of_income: 0.49}
+          - {account_id: 4, committed_share_of_income: null}
+    expect:
+      rows:
+        - {finding_id: F1, metric: 'loans whose account went below zero before the loan', value: 0.0, n: 0}
+        - {finding_id: F1, metric: 'default rate of those loans', value: null, n: 0}
+        - {finding_id: F1, metric: 'default rate of loans that never went below zero before', value: null, n: 0}
+        - {finding_id: F5, metric: 'accounts with runway 0 (buffer already gone)', value: 1.0, n: 4500}
+        - {finding_id: F5, metric: 'accounts that run out in under 3 months (incl. 0)', value: 2.0, n: 4500}
+        - {finding_id: F5, metric: 'accounts that run out in under 6 months (incl. 0)', value: 4.0, n: 4500}
+        - {finding_id: F5, metric: 'accounts with no shortfall even on EI', value: 1.0, n: 4500}
+        - {finding_id: F5, metric: 'accounts with no shortfall and no shock', value: 1.0, n: 4500}
+        - {finding_id: F6, metric: 'share of accounts where >= 20% of months had income below 55% of their own median', value: 0.5, n: 6}
+        - {finding_id: F7, metric: 'pensioner accounts (> 30% of income from pensions)', value: 1.0, n: 6}
+        - {finding_id: F7, metric: 'median owner age, pensioners', value: 70.0, n: 1}
+        - {finding_id: F7, metric: 'median owner age, others', value: 40.0, n: 5}
+        - {finding_id: F7, metric: 'median EI-55% runway (no shortfall = 120), pensioners', value: 0.0, n: 1}
+        - {finding_id: F7, metric: 'median EI-55% runway (no shortfall = 120), others', value: 5.9, n: 5}
+        - {finding_id: F8, metric: 'median typical income (I), no card', value: 100.0, n: 6}
+        - {finding_id: F8, metric: 'median buffer (B), no card', value: 10.0, n: 6}
+        - {finding_id: F9, metric: 'lowest regional share under 3 months of EI runway', value: 0.4, n: 6}
+        - {finding_id: F9, metric: 'highest regional share under 3 months of EI runway', value: 0.4, n: 6}
+        - {finding_id: F11, metric: 'median share of typical income committed by standing orders (accounts with income > 0)', value: 0.5, n: 3}
+        - {finding_id: F11, metric: 'accounts committing more than half their typical income', value: 1.0, n: 4}
