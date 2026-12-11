@@ -214,3 +214,31 @@ unit_tests:
       rows:
         - {months_before_first_overdraft: 1, accounts: 4, median_balance_vs_12m_peak: 0.3125}
         - {months_before_first_overdraft: 2, accounts: 2, median_balance_vs_12m_peak: 0.625}
+
+  - name: committed_obligations_by_purpose
+    description: >
+      Committed = household bills + insurance + leasing + loan payment; 'other' is counted in n_standing_orders
+      and standing_order_other but is NOT committed. Account 1: two bills orders (100 + 50), 25, 10, 200 and
+      500 other: committed 385 of 1000 income = 0.385. Account 2 has income 0: share NULL, not a division
+      error. Account 3 has no standing orders: zeros, share 0.
+    model: mart_committed_obligations
+    given:
+      - input: ref('mart_customer_profile')
+        rows:
+          - {account_id: 1, typical_income: 1000.0}
+          - {account_id: 2, typical_income: 0.0}
+          - {account_id: 3, typical_income: 500.0}
+      - input: ref('stg_standing_orders')
+        rows:
+          - {account_id: 1, purpose: 'household bills', monthly_amount: 100.0}
+          - {account_id: 1, purpose: 'household bills', monthly_amount: 50.0}
+          - {account_id: 1, purpose: 'insurance',       monthly_amount: 25.0}
+          - {account_id: 1, purpose: 'leasing',         monthly_amount: 10.0}
+          - {account_id: 1, purpose: 'loan payment',    monthly_amount: 200.0}
+          - {account_id: 1, purpose: 'other',           monthly_amount: 500.0}
+          - {account_id: 2, purpose: 'insurance',       monthly_amount: 30.0}
+    expect:
+      rows:
+        - {account_id: 1, n_standing_orders: 6, standing_order_household_bills: 150.0, standing_order_other: 500.0, committed_monthly_obligations: 385.0, committed_share_of_income: 0.385}
+        - {account_id: 2, n_standing_orders: 1, standing_order_household_bills: 0.0,   standing_order_other: 0.0,   committed_monthly_obligations: 30.0,  committed_share_of_income: null}
+        - {account_id: 3, n_standing_orders: 0, standing_order_household_bills: 0.0,   standing_order_other: 0.0,   committed_monthly_obligations: 0.0,   committed_share_of_income: 0.0}

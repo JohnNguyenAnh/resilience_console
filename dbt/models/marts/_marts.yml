@@ -349,3 +349,29 @@ models:
       description: 'Median of balance_vs_12m_peak (0.24 = balance at 24% of its recent peak).'
     - name: mean_balance_vs_12m_peak
       description: 'Mean of balance_vs_12m_peak.'
+  - name: mart_committed_obligations
+    description: 'Monthly amounts each account has committed through standing orders, by purpose, and as a share of typical income.'
+    columns:
+    - name: account_id
+      description: 'Bank account ID.'
+      data_tests:
+      - unique
+      - not_null
+    - name: typical_income
+      description: 'JUDGE I — median money_in, CAD/month.'
+    - name: n_standing_orders
+      description: 'Number of standing orders on the account.'
+    - name: standing_order_household_bills
+      description: 'Standing orders for household bills, CAD/month.'
+    - name: standing_order_insurance
+      description: 'Standing orders for insurance, CAD/month.'
+    - name: standing_order_leasing
+      description: 'Standing orders for leasing, CAD/month.'
+    - name: standing_order_loan_payment
+      description: 'Standing orders for loan payments, CAD/month.'
+    - name: standing_order_other
+      description: 'Standing orders with no stated purpose, CAD/month (not counted as committed).'
+    - name: committed_monthly_obligations
+      description: 'Household bills + insurance + leasing + loan standing orders, CAD/month.'
+    - name: committed_share_of_income
+      description: 'committed_monthly_obligations / typical_income. 0.4 = 40% of a typical month is already spoken for. NULL if income is 0.'

@@ -21,6 +21,7 @@ ALL_MARTS = {
     "mart_default_drivers": ["driver", "group_order"],
     "mart_balance_slide": ["account_id", "month"],
     "mart_balance_slide_summary": ["months_before_first_overdraft"],
+    "mart_committed_obligations": ["account_id"],
 }
 # Columns that differ by design and are compared by type only.
 NOT_COMPARED = {}
