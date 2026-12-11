@@ -33,6 +33,18 @@ def run(args: list[str]) -> bool:
     return bool(result.success)
 
 
+def compile_inline(sql: str) -> str:
+    """Compile a snippet of dbt SQL (e.g. a macro call) to plain SQL, without running it."""
+    from dbt.cli.main import dbtRunner
+
+    export_env()
+    result = dbtRunner().invoke(["--quiet", "compile", "--inline", sql,
+                                 "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)])
+    if not result.success:
+        raise RuntimeError(f"dbt compile failed: {result.exception}")
+    return result.result.results[0].node.compiled_code.strip()
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if not args:
