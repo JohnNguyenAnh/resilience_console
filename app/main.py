@@ -26,9 +26,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.plan import build_look_back, build_next_12_months
-from tangerine import check_engine, config, engine, history, pipeline
+from tangerine import check_engine, config, engine, history
 from tangerine.engine import PRESETS, Shock, UnknownAccount
-from tangerine.repositories.duckdb_repo import DuckDBRepository
+from tangerine.repositories.factory import get_repository
 from tangerine.repository import ProfileRepository
 
 STATIC = Path(__file__).parent / "static"
@@ -49,15 +49,15 @@ SHOWCASE = {
 
 @lru_cache(maxsize=1)
 def get_repo() -> ProfileRepository:
-    """The one repository the app reads through (built on first use; on a fresh clone the warehouse is built first).
-    Tests can swap it with app.dependency_overrides[get_repo]."""
-    pipeline.ensure_warehouse()
-    return DuckDBRepository(config.WAREHOUSE_PATH)
+    """The one repository the app reads through, built on first use from the TANGERINE_BACKEND setting (DuckDB by
+    default; on a fresh clone its warehouse is built first). Tests can swap it with app.dependency_overrides[get_repo]."""
+    return get_repository()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Load (and on a fresh clone, first build) the warehouse before serving, so no request waits or races on it.
+    # Load the repository (DuckDB: building the warehouse first on a fresh clone) before serving, so no request
+    # waits or races on it.
     get_repo()
     yield
 

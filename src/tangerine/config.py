@@ -22,6 +22,12 @@ DATA_DIR = Path(os.environ.get("TANGERINE_DATA_DIR", PROJECT_ROOT / "Tangerine" 
 # Everything we build goes in warehouse/ (gitignored, rebuilt by the pipeline).
 WAREHOUSE_DIR = Path(os.environ.get("TANGERINE_WAREHOUSE_DIR", PROJECT_ROOT / "warehouse"))
 WAREHOUSE_PATH = WAREHOUSE_DIR / "tangerine.duckdb"
+
+# Which warehouse the app, the CLI and the engine tests read through (tangerine.repositories.factory).
+# Set TANGERINE_BACKEND in the environment or in .env; DuckDB is the default and needs nothing else.
+BACKEND_SETTING = "TANGERINE_BACKEND"
+BACKENDS = ("duckdb", "postgres")
+DEFAULT_BACKEND = "duckdb"
 TRANSACTIONS_PARQUET = WAREHOUSE_DIR / "transactions.parquet"
 
 SQL_DIR = PROJECT_ROOT / "sql"

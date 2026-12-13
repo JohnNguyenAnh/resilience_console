@@ -25,10 +25,11 @@ def warehouse():
 
 @pytest.fixture(scope="session")
 def repo(warehouse):
-    """The DuckDB warehouse behind the ProfileRepository interface, loaded once per test session."""
-    from tangerine.repositories.duckdb_repo import DuckDBRepository
+    """The repository the engine and app tests read through, loaded once per session: DuckDB by default, Postgres
+    with TANGERINE_BACKEND=postgres. scripts/test_both_backends.py runs these tests once with each."""
+    from tangerine.repositories.factory import get_repository
 
-    return DuckDBRepository(warehouse)
+    return get_repository()
 
 
 @pytest.fixture(autouse=True)
