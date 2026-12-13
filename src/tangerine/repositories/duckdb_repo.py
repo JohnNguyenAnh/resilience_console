@@ -17,6 +17,7 @@ from tangerine.repository import (
     UnknownAccount,
     account_key,
     python_value,
+    round_profile,
 )
 
 CACHED_MONTHS = 12
@@ -24,6 +25,8 @@ CACHED_MONTHS = 12
 
 
 class DuckDBRepository:
+    backend = "duckdb"
+
     def __init__(self, path: Path):
         self.path = Path(path)
         if not self.path.exists():
@@ -32,7 +35,7 @@ class DuckDBRepository:
             self.as_of_month: str = self._read_as_of_month(con)
             profiles = con.execute("select * from marts.mart_customer_profile").df()
             self._profiles = {
-                int(row["account_id"]): {k: python_value(v) for k, v in row.items()}
+                int(row["account_id"]): round_profile({k: python_value(v) for k, v in row.items()})
                 for row in profiles.to_dict("records")
             }
             self._months = self._read_months(con, CACHED_MONTHS)

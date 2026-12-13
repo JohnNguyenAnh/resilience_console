@@ -5,7 +5,7 @@ repository and passes it in. Implementations:
 
     tangerine.repositories.duckdb_repo.DuckDBRepository   the DuckDB warehouse (today)
     tests.fakes.InMemoryRepository                        plain dicts, for tests without a database
-    (Phase 2: a Postgres repository)
+    tangerine.repositories.postgres_repo.PostgresRepository  the Postgres warehouse built by dbt
 
 This module imports no database library; `tests/test_imports.py` enforces that.
 """
@@ -29,6 +29,13 @@ ZONE_DRIVER = "stress_runway_with_loan"
 ZONE_COLUMNS = ["group_order", "loans", "defaults", "min_value", "max_value"]
 
 
+# Every repository rounds each float of a profile to this many decimals before the engine sees it (decision,
+# Phase 2 Task 7). The DuckDB and Postgres warehouses sum floats in a different order, so an average (buffer,
+# volatility, shares, interpolated percentiles) can differ in its last binary digit, and on a half cent that
+# flipped a rounded money value in ~10% of engine outputs. Six decimals is far below a cent and far above the noise.
+PROFILE_DECIMALS = 6
+
+
 class UnknownAccount(KeyError):
     """Raised when an account_id is not in the data."""
 
@@ -42,8 +49,11 @@ class ProfileRepository(Protocol):
     as_of_month: str
     """The last month of data in this repository, "YYYY-MM"."""
 
+    backend: str
+    """Which store serves the data ("duckdb", "postgres", ...); reported by the API's /api/meta."""
+
     def get_profile(self, account_id: int) -> dict:
-        """One mart_customer_profile row as plain Python values. Raises UnknownAccount."""
+        """One mart_customer_profile row as plain Python values, floats rounded (round_profile). Raises UnknownAccount."""
 
     def account_ids(self) -> list[int]:
         """Every known account_id, sorted."""
@@ -61,6 +71,11 @@ def account_key(account_id: Any) -> int:
         return int(account_id)
     except (TypeError, ValueError):
         raise UnknownAccount(f"account_id must be a number, got {account_id!r}") from None
+
+
+def round_profile(profile: dict[str, Any]) -> dict[str, Any]:
+    """The profile with every float rounded to PROFILE_DECIMALS (no -0.0); other values and key order unchanged."""
+    return {k: round(v, PROFILE_DECIMALS) + 0.0 if isinstance(v, float) else v for k, v in profile.items()}
 
 
 def python_value(v: Any) -> Any:

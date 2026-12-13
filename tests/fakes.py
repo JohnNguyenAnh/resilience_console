@@ -13,6 +13,8 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "profiles.json"
 class InMemoryRepository:
     """A ProfileRepository over dicts, e.g. the fixtures written by scripts/dump_fixtures.py."""
 
+    backend = "in-memory"
+
     def __init__(self, profiles: dict[int, dict], months: dict[int, list[dict]], zones: list[dict],
                  as_of_month: str = "2025-12"):
         self.as_of_month = as_of_month
