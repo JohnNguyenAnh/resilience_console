@@ -87,11 +87,12 @@ def index() -> FileResponse:
 
 @app.get("/api/meta")
 def meta(repo: ProfileRepository = Depends(get_repo)) -> dict:
-    """Presets (twist cards), showcase accounts and the number of accounts known."""
+    """Presets (twist cards), showcase accounts, the number of accounts known and the backend serving them."""
     return {
         "presets": {name: PRESETS[name].describe() for name in APP_PRESETS},
         "showcase": SHOWCASE,
         "account_count": len(repo.account_ids()),
+        "backend": repo.backend,
     }
 
 
